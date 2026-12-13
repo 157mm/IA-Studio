@@ -1,0 +1,4208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PulseStudio — Créateur Vidéo IA & Studio Histoires</title>
+  <style>
+    :root {
+      --bg-950: #09090d;
+      --bg-900: #11121a;
+      --bg-850: #171924;
+      --bg-800: #1f2230;
+      --border: #2b2f42;
+      --text-main: #f4f4f8;
+      --text-muted: #9ca3af;
+      --primary: #7c3aed;
+      --primary-hover: #8b5cf6;
+      --accent: #ec4899;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-950);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      user-select: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary-hover);
+    }
+
+    @media (min-width: 1024px) {
+      input[type="text"],
+      input[type="number"],
+      textarea,
+      select {
+        font-size: 13px;
+      }
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, background-color 0.2s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-900); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary-hover);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.7);
+      cursor: pointer;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .top-header {
+      height: 52px;
+      background-color: var(--bg-900);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .audio-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      white-space: nowrap;
+    }
+
+    .audio-pill.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      min-height: 32px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+    }
+
+    .mode-btn.story-active {
+      background: linear-gradient(135deg, #d97706, #ec4899);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.4);
+    }
+
+    .btn-export {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+    }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        flex-direction: row;
+      }
+    }
+
+    .stage-column {
+      order: 1;
+      height: 36dvh;
+      min-height: 220px;
+      background-color: #0b0c12;
+      background-image: radial-gradient(#1f2336 1px, transparent 1px);
+      background-size: 18px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px 46px 12px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .stage-column {
+        order: 2;
+        flex: 1;
+        height: auto;
+        border-bottom: none;
+        padding: 20px 20px 68px 20px;
+      }
+    }
+
+    .canvas-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #video-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .transport-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 18, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 4px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+      width: max-content;
+      max-width: 95vw;
+    }
+
+    .btn-play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .scrubber {
+      width: 85px;
+    }
+
+    @media (min-width: 640px) {
+      .scrubber { width: 150px; }
+    }
+
+    .timecode {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #e5e7eb;
+      white-space: nowrap;
+    }
+
+    .vu-wrap {
+      width: 36px;
+      height: 6px;
+      background: var(--bg-800);
+      border-radius: 99px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--accent));
+      transition: width 0.08s linear;
+    }
+
+    .editor-column {
+      order: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-900);
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .editor-column {
+        order: 1;
+        width: 470px;
+        flex: none;
+        flex-direction: row;
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .desktop-nav {
+        display: flex;
+        flex-direction: column;
+        width: 80px;
+        background-color: var(--bg-950);
+        border-right: 1px solid var(--border);
+        padding: 12px 6px;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+    }
+
+    .nav-btn {
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      flex-direction: column;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      gap: 4px;
+    }
+
+    .nav-btn.active {
+      background-color: var(--bg-800);
+      color: #c4b5fd;
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      padding-bottom: 24px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    .card {
+      background-color: var(--bg-850);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1d5db;
+      margin-bottom: 5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 0 16px;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-800);
+      border: 1px solid var(--border);
+      color: #f3f4f6;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 0 12px;
+    }
+
+    .btn-emerald {
+      min-height: 42px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 0 12px;
+    }
+
+    .scene-card {
+      background-color: var(--bg-850);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scene-card.selected {
+      border-color: var(--primary-hover);
+      background-color: #1b1d2b;
+    }
+
+    .scene-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .badge-num {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 8px;
+      background: var(--bg-800);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .theme-btn {
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-align: left;
+    }
+
+    .track-item {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .track-item.active {
+      border-color: var(--accent);
+      background: rgba(236, 72, 153, 0.14);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 38px;
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary-hover);
+    }
+
+    .mobile-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background-color: var(--bg-950);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 4px);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-bottom-nav {
+        display: none;
+      }
+    }
+
+    .mobile-tab-btn,
+    .story-mobile-btn {
+      min-height: 54px;
+      flex-direction: column;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      gap: 3px;
+      border-top: 2px solid transparent;
+    }
+
+    .mobile-tab-btn.active,
+    .story-mobile-btn.active {
+      color: #c4b5fd;
+      border-top-color: var(--primary-hover);
+      background-color: rgba(124, 58, 237, 0.08);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-800);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.15s;
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 60px;
+      left: 12px;
+      right: 12px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: var(--bg-800);
+      border: 1px solid var(--primary-hover);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .story-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .asset-card {
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .asset-thumb {
+      width: 100%;
+      height: 78px;
+      border-radius: 8px;
+      background: #0d0f17;
+      border: 1px solid rgba(255,255,255,0.08);
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      overflow: hidden;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 99px;
+      background: var(--bg-800);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .chip-btn.active {
+      background: rgba(236, 72, 153, 0.2);
+      border-color: var(--accent);
+      color: #fbcfe8;
+    }
+
+    .hidden-section {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-box" class="toast-box"></div>
+
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-logo">▶</div>
+        <div class="mode-switcher" role="tablist">
+          <button id="mode-social-btn" class="mode-btn active" type="button">🎬 Vidéo Réseaux</button>
+          <button id="mode-story-btn" class="mode-btn" type="button">📖 Histoires 5m</button>
+        </div>
+        <button id="audio-status-pill" class="audio-pill" type="button">🔇 Son</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-ratio-cycle" class="btn-secondary" style="min-height:34px; padding:0 8px; font-size:11px;" type="button">9:16</button>
+        <button id="btn-open-api" class="btn-secondary" style="min-height:34px; padding:0 8px; font-size:11px;" title="Clé API & Export Autonome" type="button">⚙️</button>
+        <button id="btn-open-export" class="btn-export" style="min-height:34px; padding:0 11px;" type="button">Exporter</button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- STAGE VIDÉO STICKY EN HAUT SUR MOBILE -->
+      <section id="stage-wrapper" class="stage-column">
+        <div id="canvas-frame" class="canvas-frame">
+          <canvas id="video-canvas"></canvas>
+        </div>
+
+        <div class="transport-bar">
+          <button id="btn-restart" class="icon-btn" style="border-radius:50%; min-width:32px; min-height:32px;" title="Début" type="button">⏮</button>
+          <button id="btn-play-pause" class="btn-play" title="Lecture / Pause" type="button">▶</button>
+          <input id="timeline-scrubber" class="scrubber" type="range" min="0" max="1000" value="0" />
+          <span id="timecode-label" class="timecode">00:00 / 00:15</span>
+          <div class="vu-wrap" title="Niveau Audio">
+            <div id="vu-fill" class="vu-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION A : STUDIO VIDÉO RÉSEAUX (CANVA 2D TEXTE)         -->
+      <!-- ========================================================= -->
+      <section id="social-editor-section" class="editor-column">
+        <aside class="desktop-nav">
+          <button class="social-nav-btn nav-btn active" data-tab="script" type="button"><span>✨</span><span>Script IA</span></button>
+          <button class="social-nav-btn nav-btn" data-tab="scenes" type="button"><span>🎬</span><span>Scènes</span></button>
+          <button class="social-nav-btn nav-btn" data-tab="style" type="button"><span>🎨</span><span>Style</span></button>
+          <button class="social-nav-btn nav-btn" data-tab="audio" type="button"><span>🎙️</span><span>Voix & Son</span></button>
+        </aside>
+
+        <div class="panel-scroll">
+          <!-- ONGLET 1 : SCRIPT IA -->
+          <div id="pane-script" class="tab-pane active">
+            <div class="section-title">
+              <span>✨ Générateur de Script IA</span>
+              <span style="font-size:11px; color:var(--text-muted);">0ms blanc</span>
+            </div>
+
+            <div class="card">
+              <div>
+                <label class="field-label" for="ai-prompt">Sujet ou idée de vidéo virale</label>
+                <textarea id="ai-prompt" rows="3" placeholder="Ex: 3 astuces psychologiques pour captiver ton audience en 2 secondes...">3 secrets psychologiques pour captiver ton audience dès les 2 premières secondes d'un Reel !</textarea>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="ai-tone">Ton & Rythme</label>
+                  <select id="ai-tone">
+                    <option value="percutant et viral">⚡ Percutant & Viral</option>
+                    <option value="éducatif et clair">🧠 Éducatif & Clair</option>
+                    <option value="storytelling captivant">🎬 Storytelling</option>
+                    <option value="humoristique et décalé">🔥 Humoristique</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="ai-count">Scènes</label>
+                  <select id="ai-count">
+                    <option value="4">4 scènes (~14s)</option>
+                    <option value="5" selected>5 scènes (~20s)</option>
+                    <option value="6">6 scènes (~26s)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button id="btn-generate-script" class="btn-primary" type="button">✨ Générer le script (IA)</button>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label class="field-label" for="raw-script-input" style="margin:0;">Ou coller un script existant</label>
+                <button id="btn-split-raw" class="btn-secondary" style="min-height:36px;" type="button">Découper →</button>
+              </div>
+              <textarea id="raw-script-input" rows="3" placeholder="Collez votre texte ici. Chaque phrase deviendra une scène dynamique sans blanc..."></textarea>
+            </div>
+          </div>
+
+          <!-- ONGLET 2 : SCÈNES -->
+          <div id="pane-scenes" class="tab-pane">
+            <div class="section-title">
+              <span>🎬 Scènes & Montage</span>
+              <button id="btn-add-scene" class="btn-secondary" style="min-height:38px; background:var(--primary); border:none;" type="button">+ Scène</button>
+            </div>
+            <div id="scenes-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <!-- ONGLET 3 : STYLE GRAPHIQUE -->
+          <div id="pane-style" class="tab-pane">
+            <div class="section-title">
+              <span>🎨 Style Graphique & Format</span>
+            </div>
+
+            <div class="card">
+              <label class="field-label">Format Vidéo</label>
+              <div class="grid-3">
+                <button class="btn-secondary ratio-choice" data-ratio="9:16" type="button">📱 9:16</button>
+                <button class="btn-secondary ratio-choice" data-ratio="1:1" type="button">🟦 1:1</button>
+                <button class="btn-secondary ratio-choice" data-ratio="16:9" type="button">🖥️ 16:9</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <label class="field-label">Thèmes Style Canva (1 clic)</label>
+              <div class="grid-2">
+                <button class="theme-btn" data-theme="cyber" style="background:linear-gradient(135deg,#0f0c29,#302b63);" type="button">
+                  <strong style="color:#00f5d4; font-size:12px;">Néon Cyber</strong>
+                  <span style="font-size:10px; color:#d1d5db;">Cyan & Futuriste</span>
+                </button>
+                <button class="theme-btn" data-theme="luxe" style="background:linear-gradient(135deg,#121212,#2d2419);" type="button">
+                  <strong style="color:#fbbf24; font-size:12px;">Minimaliste Luxe</strong>
+                  <span style="font-size:10px; color:#d1d5db;">Noir & Or Éditorial</span>
+                </button>
+                <button class="theme-btn" data-theme="brutal" style="background:linear-gradient(135deg,#ffde00,#ff8800);" type="button">
+                  <strong style="color:#09090d; font-size:12px;">Brutalisme Pop</strong>
+                  <span style="font-size:10px; color:#1f2937;">Jaune Impact</span>
+                </button>
+                <button class="theme-btn" data-theme="pastel" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee);" type="button">
+                  <strong style="color:#1e1b4b; font-size:12px;">Pastel Éditorial</strong>
+                  <span style="font-size:10px; color:#312e81;">Doux & Moderne</span>
+                </button>
+                <button class="theme-btn" data-theme="cinema" style="grid-column:span 2; background:linear-gradient(135deg,#09090d,#24112b);" type="button">
+                  <strong style="color:#fb7185; font-size:12px;">Sombre Cinématique</strong>
+                  <span style="font-size:10px; color:#d1d5db;">Contraste élevé & sous-titres karaoké</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <label class="field-label">Couleurs & Typographie</label>
+              <div class="grid-3">
+                <div>
+                  <span style="font-size:11px; color:var(--text-muted);">Fond 1</span>
+                  <input id="color-bg1" type="color" value="#0f0c29" style="width:100%; height:40px; border:none; background:none;" />
+                </div>
+                <div>
+                  <span style="font-size:11px; color:var(--text-muted);">Fond 2</span>
+                  <input id="color-bg2" type="color" value="#302b63" style="width:100%; height:40px; border:none; background:none;" />
+                </div>
+                <div>
+                  <span style="font-size:11px; color:var(--text-muted);">Accent</span>
+                  <input id="color-accent" type="color" value="#00f5d4" style="width:100%; height:40px; border:none; background:none;" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="font-select">Typographie Cinétique</label>
+                <select id="font-select">
+                  <option value="system-ui, -apple-system, sans-serif">Impact Moderne (Sans-Serif)</option>
+                  <option value="Georgia, 'Times New Roman', serif">Éditorial Luxe (Serif)</option>
+                  <option value="'Courier New', monospace">Tech / Terminal (Mono)</option>
+                </select>
+              </div>
+
+              <label class="switch-row">
+                <span>Sous-titres Karaoké (mot par mot)</span>
+                <input id="opt-karaoke" type="checkbox" checked />
+              </label>
+              <label class="switch-row">
+                <span>Zoom continu Ken Burns</span>
+                <input id="opt-kenburns" type="checkbox" checked />
+              </label>
+              <label class="switch-row">
+                <span>Formes géométriques 2D animées</span>
+                <input id="opt-shapes" type="checkbox" checked />
+              </label>
+            </div>
+          </div>
+
+          <!-- ONGLET 4 : VOIX & SON -->
+          <div id="pane-audio" class="tab-pane">
+            <div class="section-title">
+              <span>🎙️ Voix Off & Musique</span>
+              <button id="btn-test-voice" class="btn-emerald" type="button">🔊 Tester la voix HD</button>
+            </div>
+
+            <div class="card">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="voice-engine">Moteur Vocal</label>
+                  <select id="voice-engine">
+                    <option value="gemini">✨ Gemini Studio TTS HD (Réaliste)</option>
+                    <option value="webspeech">🌐 Voix Navigateur</option>
+                    <option value="custom">📁 Audio Importé</option>
+                  </select>
+                </div>
+                <div id="gemini-voice-wrap">
+                  <label class="field-label" for="gemini-voice">Voix Studio (18 timbres)</label>
+                  <select id="gemini-voice">
+                    <optgroup label="🎙️ Voix Féminines & Douces">
+                      <option value="Aoede">Aoede (Chaleureuse & Naturelle)</option>
+                      <option value="Kore">Kore (Dynamique & Claire)</option>
+                      <option value="Zephyr">Zephyr (Lumineuse & Moderne)</option>
+                      <option value="Leda">Leda (Jeune & Expressive)</option>
+                      <option value="Autonoe">Autonoe (Brillante & Posée)</option>
+                      <option value="Callirrhoe">Callirrhoe (Fluide & Apaisante)</option>
+                      <option value="Achernar">Achernar (Douce & Intimiste)</option>
+                      <option value="Vindemiatrix">Vindemiatrix (Délicate & Poétique)</option>
+                      <option value="Sulafat">Sulafat (Chaleureuse & Bienveillante)</option>
+                    </optgroup>
+                    <optgroup label="🎙️ Voix Masculines & Épiques">
+                      <option value="Puck">Puck (Énergique & Vif)</option>
+                      <option value="Fenrir">Fenrir (Intense & Héroïque)</option>
+                      <option value="Charon">Charon (Grave & Narrateur)</option>
+                      <option value="Orus">Orus (Ferme & Autoritaire)</option>
+                      <option value="Enceladus">Enceladus (Profonde & Mystérieuse)</option>
+                      <option value="Gacrux">Gacrux (Mature & Sage)</option>
+                      <option value="Iapetus">Iapetus (Claire & Posée)</option>
+                      <option value="Algenib">Algenib (Rauque & Aventure)</option>
+                      <option value="Sadachbia">Sadachbia (Vivante & Conteur)</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div id="webspeech-voice-wrap" style="display:none;">
+                  <label class="field-label" for="webspeech-voice">Voix FR</label>
+                  <select id="webspeech-voice"></select>
+                </div>
+              </div>
+
+              <div id="custom-voice-wrap" style="display:none;">
+                <label class="field-label" for="custom-voice-file">Importer une voix off (.mp3, .wav, .m4a)</label>
+                <input id="custom-voice-file" type="file" accept="audio/*" />
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+                    <span>Vitesse</span>
+                    <strong id="voice-rate-label">1.10x</strong>
+                  </div>
+                  <input id="voice-rate" type="range" min="0.8" max="1.5" step="0.05" value="1.10" />
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+                    <span>Chevauchement</span>
+                    <strong id="voice-overlap-label">100ms</strong>
+                  </div>
+                  <input id="voice-overlap" type="range" min="0" max="300" step="25" value="100" />
+                </div>
+              </div>
+
+              <button id="btn-sync-voices" class="btn-primary" type="button">⚡ Générer & Synchroniser Voix HD (0 blanc)</button>
+            </div>
+
+            <!-- Librairie musicale libre de droit -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="field-label" style="margin:0;">🎵 Musique Libre de Droit (Intégrée)</span>
+                <button id="btn-stop-preview" class="btn-secondary" style="min-height:32px; font-size:11px;" type="button">Stop</button>
+              </div>
+
+              <div id="music-tracks-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+              <div>
+                <label class="field-label" for="custom-music-file">Ou importer votre propre musique</label>
+                <input id="custom-music-file" type="file" accept="audio/*" />
+              </div>
+
+              <div class="grid-2" style="align-items:center;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+                    <span>Volume Musique</span>
+                    <strong id="music-vol-label">28%</strong>
+                  </div>
+                  <input id="music-volume" type="range" min="0" max="1" step="0.02" value="0.28" />
+                </div>
+                <label class="switch-row" style="justify-content:flex-end; gap:8px;">
+                  <span style="font-size:12px;">Auto-Ducking</span>
+                  <input id="opt-ducking" type="checkbox" checked />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION B : STUDIO HISTOIRES LONGUES (JUSQU'À 5 MIN)      -->
+      <!-- ========================================================= -->
+      <section id="story-editor-section" class="editor-column hidden-section">
+        <aside class="desktop-nav">
+          <button class="story-nav-btn nav-btn active" data-stab="story-write" type="button"><span>📖</span><span>Histoire</span></button>
+          <button class="story-nav-btn nav-btn" data-stab="story-shots" type="button"><span>🎥</span><span>Plans</span></button>
+          <button class="story-nav-btn nav-btn" data-stab="story-assets" type="button"><span>🏰</span><span>Assets</span></button>
+          <button class="story-nav-btn nav-btn" data-stab="story-voice" type="button"><span>🎙️</span><span>Voix</span></button>
+        </aside>
+
+        <div class="panel-scroll">
+          <!-- SOUS-ONGLET 1 : CRÉATEUR D'HISTOIRE LONGUE (1 À 5 MIN) -->
+          <div id="spane-story-write" class="tab-pane active">
+            <div class="section-title">
+              <span>📖 Studio Histoires (jusqu'à 5m)</span>
+              <span id="story-duration-badge" class="story-badge">⏱ 00:36 / 05:00 max</span>
+            </div>
+
+            <div class="card">
+              <div>
+                <label class="field-label" for="story-prompt">Idée, univers ou synopsis de l'histoire</label>
+                <textarea id="story-prompt" rows="3" placeholder="Ex: L'odyssée d'une horlogère dans une cité suspendue qui découvre une montre capable d'arrêter le temps...">L'odyssée de Lyra, une jeune cartographe des étoiles dans une cité flottante, qui découvre une boussole ancienne menant à l'île oubliée des automates.</textarea>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="story-genre">Genre & Atmosphère</label>
+                  <select id="story-genre">
+                    <option value="Conte fantastique épique">✨ Conte fantastique</option>
+                    <option value="Science-Fiction & Cyberpunk">🚀 Sci-Fi / Cyberpunk</option>
+                    <option value="Polar & Mystère nocturne">🕵️ Polar / Mystère</option>
+                    <option value="Aventure historique">🧭 Aventure historique</option>
+                    <option value="Fable poétique jeunesse">🌙 Fable poétique</option>
+                    <option value="Documentaire immersif">🌍 Documentaire narratif</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="story-target-min">Durée cible</label>
+                  <select id="story-target-min">
+                    <option value="60">1 minute (6 scènes)</option>
+                    <option value="120">2 minutes (10 scènes)</option>
+                    <option value="180">3 minutes (14 scènes)</option>
+                    <option value="300" selected>5 minutes (20 scènes)</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="switch-row">
+                <span>Réutiliser mes personnages & décors sauvegardés</span>
+                <input id="story-use-bank" type="checkbox" checked />
+              </label>
+
+              <button id="btn-generate-story" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#ec4899);" type="button">📖 Générer l'histoire complète & Plans</button>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="field-label" style="margin:0;">Options d'affichage narratif</span>
+              </div>
+              <label class="switch-row">
+                <span>Sous-titres de narration en bas d'écran</span>
+                <input id="story-subtitles" type="checkbox" checked />
+              </label>
+              <label class="switch-row">
+                <span>Bandes noires cinéma (Letterbox 2.39:1)</span>
+                <input id="story-letterbox" type="checkbox" checked />
+              </label>
+            </div>
+          </div>
+
+          <!-- SOUS-ONGLET 2 : DÉCOUPAGE EN PLANS CINÉMATOGRAPHIQUES -->
+          <div id="spane-story-shots" class="tab-pane">
+            <div class="section-title">
+              <span>🎥 Plans & Mise en scène</span>
+              <button id="btn-add-story-scene" class="btn-secondary" style="min-height:38px; background:#d97706; border:none;" type="button">+ Plan</button>
+            </div>
+            <div id="story-scenes-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <!-- SOUS-ONGLET 3 : GÉNÉRATEUR & BANQUE PERSISTANTE D'ASSETS -->
+          <div id="spane-story-assets" class="tab-pane">
+            <div class="section-title">
+              <span>🏰 Générateur & Banque Stockée</span>
+              <span id="bank-count-badge" class="story-badge">0 stockés</span>
+            </div>
+
+            <div class="card">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="asset-type-select">Type de création</label>
+                  <select id="asset-type-select">
+                    <option value="decor">🏞️ Décor / Lieu</option>
+                    <option value="character">🧙 Personnage</option>
+                    <option value="prop">🗡️ Accessoire / Objet</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="asset-mood-select">Ambiance / Lumière</label>
+                  <select id="asset-mood-select">
+                    <option value="dusk">🌅 Crépuscule doré</option>
+                    <option value="night">🌌 Nuit étoilée</option>
+                    <option value="neon">🔮 Néon Cyberpunk</option>
+                    <option value="day">☀️ Grand jour</option>
+                    <option value="storm">⛈️ Orage & Brume</option>
+                    <option value="forest">🌲 Forêt mystique</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="asset-name-input">Nom de l'élément</label>
+                <input id="asset-name-input" type="text" placeholder="Ex: Lyra l'exploratrice, Cité Céleste, Boussole d'Or..." />
+              </div>
+
+              <div>
+                <label class="field-label" for="asset-prompt-input">Description visuelle détaillée (IA + Rendu 2D)</label>
+                <textarea id="asset-prompt-input" rows="2" placeholder="Ex: Jeune femme avec manteau bleu nuit, lunettes d'aviateur dorées, lanterne brillante..."></textarea>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <span style="font-size:10px; color:var(--text-muted);">Couleur 1</span>
+                  <input id="asset-col1" type="color" value="#38bdf8" style="width:100%; height:38px; border:none; background:none;" />
+                </div>
+                <div>
+                  <span style="font-size:10px; color:var(--text-muted);">Couleur 2</span>
+                  <input id="asset-col2" type="color" value="#f59e0b" style="width:100%; height:38px; border:none; background:none;" />
+                </div>
+                <div>
+                  <span style="font-size:10px; color:var(--text-muted);">Icône</span>
+                  <input id="asset-emoji" type="text" value="🧭" maxlength="4" style="text-align:center; height:38px;" />
+                </div>
+              </div>
+
+              <button id="btn-generate-asset" class="btn-primary" style="background:linear-gradient(135deg,#0891b2,#7c3aed);" type="button">✨ Générer & Stocker dans la Banque</button>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="field-label" style="margin:0;">📦 Créations sauvegardées (Optimisation IA)</span>
+                <button id="btn-export-bank" class="btn-secondary" style="min-height:32px; font-size:10px;" type="button">💾 Sauvegarde JSON</button>
+              </div>
+
+              <div class="chip-row">
+                <button class="chip-btn active" data-filter="all" type="button">Tous</button>
+                <button class="chip-btn" data-filter="decor" type="button">🏞️ Décors</button>
+                <button class="chip-btn" data-filter="character" type="button">🧙 Personnages</button>
+                <button class="chip-btn" data-filter="prop" type="button">🗡️ Accessoires</button>
+              </div>
+
+              <input id="bank-search" type="text" placeholder="Rechercher un personnage, décor, objet..." />
+
+              <div id="asset-bank-grid" class="asset-grid"></div>
+            </div>
+          </div>
+
+          <!-- SOUS-ONGLET 4 : VOIX NARRATIVE HISTOIRE -->
+          <div id="spane-story-voice" class="tab-pane">
+            <div class="section-title">
+              <span>🎙️ Casting Vocal Réaliste & Son</span>
+              <button id="btn-story-test-voice" class="btn-emerald" type="button">🔊 Tester voix HD</button>
+            </div>
+
+            <!-- 1. CASTING VOCAL : NARRATEUR & PERSONNAGES -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="field-label" style="margin:0;">🎭 Distribution des Voix (Narrateur & Personnages)</span>
+              </div>
+              <p style="font-size:11px; color:var(--text-muted);">
+                Chaque bouton <strong>🔊</strong> génère un véritable échantillon vocal <strong>Gemini Studio TTS HD</strong> distinct (grave, doux, héroïque, jeune...) et s'actualise automatiquement dans le rendu vidéo.
+              </p>
+              <div id="story-voice-casting-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+              <button id="btn-story-sync-voices" class="btn-primary" type="button">⚡ Générer toute la narration HD (0 blanc)</button>
+            </div>
+
+            <!-- 2. GUIDE VOIX ULTRA-RÉALISTES + IMPORT AUDIO -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="field-label" style="margin:0;">🌟 Obtenir des voix encore plus réalistes</span>
+                <button id="btn-toggle-voice-guide" class="btn-secondary" style="min-height:30px; font-size:11px;" type="button">❓ Guide</button>
+              </div>
+
+              <div id="voice-manual-guide" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:10px; padding:10px; font-size:11px; color:#e5e7eb; display:flex; flex-direction:column; gap:6px;">
+                <strong>🎙️ 3 façons d'avoir des voix humaines ultra-réalistes :</strong>
+                <span>1. <strong>Voix Studio HD intégrées (ci-dessus) :</strong> Cliquez sur <em>⚡ Générer toute la narration HD</em> pour utiliser les voix neuronales Gemini (Charon, Aoede, Kore, Fenrir...).</span>
+                <span>2. <strong>Générateurs IA gratuits externes (sans limite) :</strong> Générez vos répliques en MP3 sur <strong>TTSMaker</strong>, <strong>Luvvoice</strong> ou <strong>ElevenLabs</strong>, puis importez le MP3 ci-dessous.</span>
+                <span>3. <strong>Votre propre voix :</strong> Enregistrez-vous au dictaphone sur téléphone et importez le fichier audio directement.</span>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+                  <a href="https://ttsmaker.com/fr" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="min-height:30px; font-size:11px; text-decoration:none;">↗ TTSMaker (Gratuit FR)</a>
+                  <a href="https://luvvoice.com/" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="min-height:30px; font-size:11px; text-decoration:none;">↗ Luvvoice (Voix Neuronales)</a>
+                  <a href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="min-height:30px; font-size:11px; text-decoration:none;">↗ ElevenLabs</a>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="story-custom-audio-upload">📁 Importer une voix MP3 / WAV (ajoutée au casting)</label>
+                <input id="story-custom-audio-upload" type="file" accept="audio/*" />
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="custom-voice-profile-name">Créer un profil sur mesure</label>
+                  <input id="custom-voice-profile-name" type="text" placeholder="Ex: Roi Dragon, Narrateur..." />
+                </div>
+                <div>
+                  <label class="field-label" for="custom-voice-base-select">Timbre Studio HD</label>
+                  <select id="custom-voice-base-select">
+                    <option value="gemini:Aoede">Studio - Aoede (Chaleureuse)</option>
+                    <option value="gemini:Kore">Studio - Kore (Claire)</option>
+                    <option value="gemini:Zephyr">Studio - Zephyr (Lumineuse)</option>
+                    <option value="gemini:Leda">Studio - Leda (Jeune)</option>
+                    <option value="gemini:Callirrhoe">Studio - Callirrhoe (Apaisante)</option>
+                    <option value="gemini:Achernar">Studio - Achernar (Douce)</option>
+                    <option value="gemini:Vindemiatrix">Studio - Vindemiatrix (Poétique)</option>
+                    <option value="gemini:Sulafat">Studio - Sulafat (Bienveillante)</option>
+                    <option value="gemini:Puck">Studio - Puck (Énergique)</option>
+                    <option value="gemini:Fenrir">Studio - Fenrir (Épique)</option>
+                    <option value="gemini:Charon">Studio - Charon (Grave)</option>
+                    <option value="gemini:Orus">Studio - Orus (Autoritaire)</option>
+                    <option value="gemini:Enceladus">Studio - Enceladus (Mystérieuse)</option>
+                    <option value="gemini:Gacrux">Studio - Gacrux (Sage / Mature)</option>
+                    <option value="gemini:Algenib">Studio - Algenib (Rauque)</option>
+                    <option value="gemini:Sadachbia">Studio - Sadachbia (Conteur)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="custom-voice-pitch">Intonation : <span id="custom-pitch-val">1.0</span></label>
+                  <input id="custom-voice-pitch" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button id="btn-add-custom-voice-profile" class="btn-secondary" style="width:100%; background:var(--primary); border:none;" type="button">+ Ajouter au casting</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. MUSIQUE & BIBLIOTHÈQUES LIBRES DE DROIT -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="field-label" style="margin:0;">🎵 Musiques & Bibliothèques Libres de Droit</span>
+                <button id="btn-toggle-music-iframe" class="btn-secondary" style="min-height:30px; font-size:11px;" type="button">🌐 Explorateur</button>
+              </div>
+
+              <div class="grid-2">
+                <button class="btn-secondary story-music-preset" data-track="cinema" type="button">🎻 Cinématique Épique</button>
+                <button class="btn-secondary story-music-preset" data-track="lofi" type="button">🌙 Conte Doux Lo-Fi</button>
+                <button class="btn-secondary story-music-preset" data-track="electro" type="button">⚡ Cyberpunk Tension</button>
+                <button class="btn-secondary story-music-preset" data-track="none" type="button">🔇 Silence / Voix seule</button>
+              </div>
+
+              <div>
+                <label class="field-label" for="story-music-file">📥 Importer une musique téléchargée (.mp3, .wav)</label>
+                <input id="story-music-file" type="file" accept="audio/*" />
+              </div>
+
+              <div style="background:var(--bg-950); border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:11px; font-weight:700; color:#d1d5db;">📚 Bibliothèques musicales gratuites (100% libres de droit) :</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <a href="https://pixabay.com/music/" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="min-height:32px; font-size:11px; text-decoration:none;">↗ Pixabay Music</a>
+                  <a href="https://freepd.com/" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="min-height:32px; font-size:11px; text-decoration:none;">↗ FreePD (CC0)</a>
+                  <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="min-height:32px; font-size:11px; text-decoration:none;">↗ YouTube Audio</a>
+                </div>
+                <div id="music-library-iframe-wrap" style="display:flex; flex-direction:column; gap:6px;">
+                  <div style="font-size:10px; color:var(--text-muted);">Aperçu direct (si votre navigateur bloque l'intégration, utilisez les boutons ci-dessus pour télécharger puis importer le MP3) :</div>
+                  <iframe src="https://freepd.com/" title="Bibliothèque musicale libre de droit FreePD" style="width:100%; height:230px; border:1px solid var(--border); border-radius:8px; background:#fff;" loading="lazy"></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (VIDÉO RÉSEAUX) -->
+    <nav id="social-bottom-nav" class="mobile-bottom-nav">
+      <button class="mobile-tab-btn active" data-tab="script" type="button"><span>✨</span><span>Script IA</span></button>
+      <button class="mobile-tab-btn" data-tab="scenes" type="button"><span>🎬</span><span>Scènes</span></button>
+      <button class="mobile-tab-btn" data-tab="style" type="button"><span>🎨</span><span>Style</span></button>
+      <button class="mobile-tab-btn" data-tab="audio" type="button"><span>🎙️</span><span>Voix & Son</span></button>
+    </nav>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (STUDIO HISTOIRES) -->
+    <nav id="story-bottom-nav" class="mobile-bottom-nav hidden-section">
+      <button class="story-mobile-btn active" data-stab="story-write" type="button"><span>📖</span><span>Histoire</span></button>
+      <button class="story-mobile-btn" data-stab="story-shots" type="button"><span>🎥</span><span>Plans</span></button>
+      <button class="story-mobile-btn" data-stab="story-assets" type="button"><span>🏰</span><span>Assets</span></button>
+      <button class="story-mobile-btn" data-stab="story-voice" type="button"><span>🎙️</span><span>Voix</span></button>
+    </nav>
+  </div>
+
+  <!-- MODALE EXPORTATION & PUBLICATION -->
+  <div id="export-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:17px; font-weight:800;">🚀 Exporter & Publier</h3>
+        <button id="btn-close-modal" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <p style="font-size:12px; color:var(--text-muted);">
+        Générez le fichier vidéo complet (Canvas 2D + Voix + Musique mixée) puis copiez votre description optimisée pour les réseaux.
+      </p>
+
+      <div id="export-progress-box" style="display:none; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <span>Enregistrement en cours...</span>
+          <strong id="export-pct">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div id="export-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <button id="btn-start-render" class="btn-primary" type="button">🎬 Générer et Télécharger la Vidéo (.webm)</button>
+      <a id="download-video-link" download="PulseStudio_Video.webm" class="btn-emerald" style="display:none; text-align:center; text-decoration:none;">⬇️ Télécharger à nouveau</a>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="field-label" style="margin:0;">📱 Légende & Hashtags Réseaux</span>
+          <button id="btn-regen-caption" class="btn-secondary" style="min-height:32px; font-size:11px;" type="button">✨ Régénérer</button>
+        </div>
+        <textarea id="social-caption" rows="4" placeholder="Légende optimisée pour TikTok, Reels & Shorts..."></textarea>
+        <button id="btn-copy-caption" class="btn-secondary" type="button">📋 Copier la légende</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIGURATION AUTONOME (HORS CANVAS) -->
+  <div id="api-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:17px; font-weight:800;">⚙️ Utilisation Autonome & Clé API</h3>
+        <button id="btn-close-api" class="icon-btn" type="button">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted);">
+        Vous pouvez télécharger ce fichier <strong>index.html</strong> et l'ouvrir n'importe où (mobile, PC, site web). Tout le studio (Canvas 2D, voix navigateur, musique, banque d'assets, export vidéo) fonctionne hors-ligne. Pour activer l'IA Gemini en dehors de cette prévisualisation, collez votre clé gratuite Google AI Studio ci-dessous :
+      </p>
+      <div>
+        <label class="field-label" for="custom-api-key">Clé API Gemini (optionnelle ici, stockée localement)</label>
+        <input id="custom-api-key" type="text" placeholder="AIzaSy..." />
+      </div>
+      <div class="grid-2">
+        <button id="btn-save-api" class="btn-primary" type="button">💾 Sauvegarder</button>
+        <button id="btn-download-html" class="btn-secondary" type="button">📥 Télécharger l'App (.html)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const defaultApiKey = "";
+        const getApiKey = () => localStorage.getItem('pulsestudio_gemini_key') || defaultApiKey;
+
+        const THEMES = {
+          cyber: { bg1: '#0f0c29', bg2: '#302b63', accent: '#00f5d4', textColor: '#ffffff' },
+          luxe: { bg1: '#121212', bg2: '#2d2419', accent: '#fbbf24', textColor: '#ffffff' },
+          brutal: { bg1: '#ffde00', bg2: '#ff8800', accent: '#09090d', textColor: '#09090d' },
+          pastel: { bg1: '#fbc2eb', bg2: '#a6c1ee', accent: '#312e81', textColor: '#1e1b4b' },
+          cinema: { bg1: '#09090d', bg2: '#24112b', accent: '#fb7185', textColor: '#ffffff' }
+        };
+
+        const MUSIC_TRACKS = [
+          { id: 'electro', name: '⚡ Electro Punch Viral', sub: 'Rythme dynamique • 124 BPM', bpm: 124 },
+          { id: 'corporate', name: '🚀 Motivation & Tech', sub: 'Énergique & Moderne • 114 BPM', bpm: 114 },
+          { id: 'lofi', name: '🌙 Chill Lo-Fi Storytelling', sub: 'Doux & Chaleureux • 86 BPM', bpm: 86 },
+          { id: 'cinema', name: '🎻 Nappe Cinématique Épique', sub: 'Ambiance dramatique • 76 BPM', bpm: 76 },
+          { id: 'none', name: '🔇 Aucune musique', sub: 'Voix off seule', bpm: 100 }
+        ];
+
+        const ANIM_TYPES = [
+          { id: 'zoom', label: '⚡ Zoom Punch' },
+          { id: 'slide', label: '💨 Slide Rapide' },
+          { id: 'pop', label: '💥 Pop Cinétique' },
+          { id: 'glitch', label: '👾 Glitch Cyber' },
+          { id: 'shake', label: '🔥 Secousse Impact' },
+          { id: 'typewriter', label: '⌨️ Machine à écrire' }
+        ];
+
+        const SHOT_TYPES = [
+          { id: 'wide', label: "Plan d'ensemble (Large)" },
+          { id: 'medium', label: 'Plan moyen (Taille)' },
+          { id: 'closeup', label: 'Gros plan (Visage / Émotion)' },
+          { id: 'extreme_cu', label: 'Très gros plan (Détail)' },
+          { id: 'low_angle', label: 'Contre-plongée (Héroïque)' },
+          { id: 'high_angle', label: 'Plongée (Vue dominante)' },
+          { id: 'pan_left', label: 'Travelling latéral Gauche' },
+          { id: 'pan_right', label: 'Travelling latéral Droite' },
+          { id: 'push_in', label: 'Zoom avant lent (Tension)' },
+          { id: 'pull_out', label: 'Zoom arrière (Révélation)' },
+          { id: 'ots', label: 'Champ / Contre-champ' },
+          { id: 'pov', label: 'Vue subjective (POV)' },
+          { id: 'silhouette', label: 'Plan Silhouette Dramatique' },
+          { id: 'diptych', label: 'Split-Screen / Diptyque' }
+        ];
+
+        const TRANSITION_TYPES = [
+          { id: 'crossfade', label: 'Fondu enchaîné' },
+          { id: 'cut', label: 'Cut franc' },
+          { id: 'wipe', label: 'Volet cinématique' },
+          { id: 'iris', label: 'Ouverture Iris' },
+          { id: 'flash', label: 'Flash lumineux' }
+        ];
+
+        const PARTICLE_TYPES = [
+          { id: 'none', label: 'Aucune particule' },
+          { id: 'stars', label: 'Étoiles & Poussière d’or' },
+          { id: 'rain', label: 'Pluie battante' },
+          { id: 'snow', label: 'Flocons de neige' },
+          { id: 'embers', label: 'Braises & Étincelles' },
+          { id: 'fireflies', label: 'Lucioles magiques' }
+        ];
+
+        const STAGING_TYPES = [
+          { id: 'auto', label: '✨ Auto (selon le récit)' },
+          { id: 'walk', label: '🚶 Marche & Voyage' },
+          { id: 'magic', label: '🔮 Magie & Révélation' },
+          { id: 'action', label: '⚡ Action & Tension' },
+          { id: 'dialogue', label: '🗣️ Dialogue & Émotion' },
+          { id: 'float', label: '🌌 Vol & Lévitation' },
+          { id: 'mystery', label: '🌫️ Mystère & Brume' }
+        ];
+
+        const STORAGE_KEY = 'pulsestudio_asset_bank_v1';
+
+        const DEFAULT_ASSETS = [
+          {
+            id: 'ast_decor_skycity',
+            type: 'decor',
+            name: 'Cité des Horlogers',
+            mood: 'dusk',
+            prompt: 'Cité flottante dans des nuages dorés avec tours et engrenages géants',
+            col1: '#1e1b4b',
+            col2: '#d97706',
+            emoji: '🏰',
+            imgData: ''
+          },
+          {
+            id: 'ast_decor_forest',
+            type: 'decor',
+            name: 'Forêt Bioluminescente',
+            mood: 'forest',
+            prompt: 'Forêt nocturne mystique éclairée par des lucioles turquoise',
+            col1: '#042f2e',
+            col2: '#0f766e',
+            emoji: '🌲',
+            imgData: ''
+          },
+          {
+            id: 'ast_char_lyra',
+            type: 'character',
+            name: 'Lyra la Cartographe',
+            mood: 'dusk',
+            prompt: 'Jeune exploratrice des étoiles avec cape bleu nuit et lunettes dorées',
+            col1: '#38bdf8',
+            col2: '#fbbf24',
+            emoji: '🧭',
+            imgData: ''
+          },
+          {
+            id: 'ast_char_automaton',
+            type: 'character',
+            name: 'Kael l’Automate',
+            mood: 'night',
+            prompt: 'Gardien mécanique en laiton antique au cœur lumineux',
+            col1: '#f59e0b',
+            col2: '#a855f7',
+            emoji: '🤖',
+            imgData: ''
+          },
+          {
+            id: 'ast_prop_compass',
+            type: 'prop',
+            name: 'Boussole Astrale',
+            mood: 'magic',
+            prompt: 'Boussole d’or céleste qui vibre face aux passages cachés',
+            col1: '#fbbf24',
+            col2: '#38bdf8',
+            emoji: '🧭',
+            imgData: ''
+          }
+        ];
+
+        const DEFAULT_VOICE_PROFILES = [
+          { id: 'vp_charon', label: 'Charon (Grave & Narrateur HD)', engine: 'gemini', voiceName: 'Charon', pitch: 1.0 },
+          { id: 'vp_aoede', label: 'Aoede (Chaleureuse & Naturelle HD)', engine: 'gemini', voiceName: 'Aoede', pitch: 1.0 },
+          { id: 'vp_kore', label: 'Kore (Dynamique & Claire HD)', engine: 'gemini', voiceName: 'Kore', pitch: 1.0 },
+          { id: 'vp_zephyr', label: 'Zephyr (Lumineuse & Moderne HD)', engine: 'gemini', voiceName: 'Zephyr', pitch: 1.0 },
+          { id: 'vp_leda', label: 'Leda (Jeune & Expressive HD)', engine: 'gemini', voiceName: 'Leda', pitch: 1.0 },
+          { id: 'vp_callirrhoe', label: 'Callirrhoe (Fluide & Apaisante HD)', engine: 'gemini', voiceName: 'Callirrhoe', pitch: 1.0 },
+          { id: 'vp_achernar', label: 'Achernar (Douce & Intimiste HD)', engine: 'gemini', voiceName: 'Achernar', pitch: 1.0 },
+          { id: 'vp_vindemiatrix', label: 'Vindemiatrix (Délicate & Poétique HD)', engine: 'gemini', voiceName: 'Vindemiatrix', pitch: 1.0 },
+          { id: 'vp_sulafat', label: 'Sulafat (Chaleureuse & Bienveillante HD)', engine: 'gemini', voiceName: 'Sulafat', pitch: 1.0 },
+          { id: 'vp_puck', label: 'Puck (Énergique & Vif HD)', engine: 'gemini', voiceName: 'Puck', pitch: 1.0 },
+          { id: 'vp_fenrir', label: 'Fenrir (Intense & Héroïque HD)', engine: 'gemini', voiceName: 'Fenrir', pitch: 1.0 },
+          { id: 'vp_orus', label: 'Orus (Ferme & Autoritaire HD)', engine: 'gemini', voiceName: 'Orus', pitch: 1.0 },
+          { id: 'vp_enceladus', label: 'Enceladus (Profonde & Mystérieuse HD)', engine: 'gemini', voiceName: 'Enceladus', pitch: 1.0 },
+          { id: 'vp_gacrux', label: 'Gacrux (Mature & Sage HD)', engine: 'gemini', voiceName: 'Gacrux', pitch: 1.0 },
+          { id: 'vp_algenib', label: 'Algenib (Rauque & Aventure HD)', engine: 'gemini', voiceName: 'Algenib', pitch: 1.0 },
+          { id: 'vp_sadachbia', label: 'Sadachbia (Vivante & Conteur HD)', engine: 'gemini', voiceName: 'Sadachbia', pitch: 1.0 },
+          { id: 'vp_web', label: '🌐 Voix Navigateur (Hors-ligne)', engine: 'webspeech', voiceName: '', pitch: 1.0 }
+        ];
+
+        function loadAssetBank() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length) return parsed;
+            }
+          } catch (e) {}
+          return JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+        }
+
+        function saveAssetBank() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.assetBank));
+          } catch (e) {}
+        }
+
+        // État global unifié
+        const state = {
+          studioMode: 'social',
+          ratio: '9:16',
+          isPlaying: false,
+          isExporting: false,
+          currentTime: 0,
+          totalDuration: 15,
+          lastTick: 0,
+          selectedSceneIdx: 0,
+          selectedStoryIdx: 0,
+          assetFilter: 'all',
+          style: {
+            bg1: '#0f0c29',
+            bg2: '#302b63',
+            accent: '#00f5d4',
+            textColor: '#ffffff',
+            font: 'system-ui, -apple-system, sans-serif',
+            karaoke: true,
+            kenBurns: true,
+            shapes: true
+          },
+          audio: {
+            musicTrack: 'electro',
+            musicVolume: 0.28,
+            ducking: true,
+            isSpeaking: false,
+            customMusicBuffer: null,
+            customVoiceBuffer: null
+          },
+          scenes: [
+            { id: 's1', text: 'Arrête de *scroller* ! Voici 3 secrets pour exploser tes vues.', duration: 3.4, anim: 'zoom', img: null, audioBuffer: null, audioSig: '' },
+            { id: 's2', text: 'Secret 1 : *zéro blanc* entre tes phrases pour garder l’attention.', duration: 3.6, anim: 'slide', img: null, audioBuffer: null, audioSig: '' },
+            { id: 's3', text: 'Secret 2 : des *animations dynamiques* synchronisées au rythme.', duration: 3.5, anim: 'pop', img: null, audioBuffer: null, audioSig: '' },
+            { id: 's4', text: 'Secret 3 : *enregistre* ce studio et lance ta prochaine vidéo !', duration: 3.5, anim: 'shake', img: null, audioBuffer: null, audioSig: '' }
+          ],
+          assetBank: loadAssetBank(),
+          voiceProfiles: JSON.parse(JSON.stringify(DEFAULT_VOICE_PROFILES)),
+          roleVoices: {
+            narrator: 'vp_charon',
+            ast_char_lyra: 'vp_aoede',
+            ast_char_automaton: 'vp_fenrir'
+          },
+          storyScenes: [
+            {
+              id: 'st1',
+              title: 'La Cité Suspendue',
+              speakerId: 'narrator',
+              narration: 'Au-dessus d’un océan de nuages dorés flottait la cité des horlogers, où chaque tour battait au rythme d’un cœur mécanique.',
+              duration: 8.5,
+              shotType: 'wide',
+              transition: 'crossfade',
+              particles: 'stars',
+              staging: 'auto',
+              decorId: 'ast_decor_skycity',
+              characterId: 'ast_char_lyra',
+              secondaryCharId: '',
+              propId: 'ast_prop_compass',
+              charPos: 'center',
+              audioBuffer: null,
+              audioSig: ''
+            },
+            {
+              id: 'st2',
+              title: 'La Découverte de Lyra',
+              speakerId: 'ast_char_lyra',
+              narration: 'Dans son atelier perché, Lyra observa la boussole astrale vibrer pour la première fois depuis cent ans, pointant vers l’horizon interdit.',
+              duration: 9.0,
+              shotType: 'closeup',
+              transition: 'crossfade',
+              particles: 'fireflies',
+              staging: 'auto',
+              decorId: 'ast_decor_skycity',
+              characterId: 'ast_char_lyra',
+              secondaryCharId: '',
+              propId: 'ast_prop_compass',
+              charPos: 'left',
+              audioBuffer: null,
+              audioSig: ''
+            },
+            {
+              id: 'st3',
+              title: 'Le Gardien des Ruines',
+              speakerId: 'ast_char_automaton',
+              narration: 'Au cœur de la forêt bioluminescente, Kael l’automate se dressa devant elle, sa poitrine de laiton illuminant la brume nocturne.',
+              duration: 9.5,
+              shotType: 'low_angle',
+              transition: 'wipe',
+              particles: 'fireflies',
+              staging: 'auto',
+              decorId: 'ast_decor_forest',
+              characterId: 'ast_char_automaton',
+              secondaryCharId: 'ast_char_lyra',
+              propId: 'ast_prop_compass',
+              charPos: 'right',
+              audioBuffer: null,
+              audioSig: ''
+            },
+            {
+              id: 'st4',
+              title: 'Le Serment des Étoiles',
+              speakerId: 'narrator',
+              narration: 'Ensemble, ils unirent la boussole au cœur de l’automate, ouvrant un passage lumineux vers les royaumes oubliés du ciel.',
+              duration: 9.0,
+              shotType: 'pull_out',
+              transition: 'flash',
+              particles: 'stars',
+              staging: 'auto',
+              decorId: 'ast_decor_forest',
+              characterId: 'ast_char_lyra',
+              secondaryCharId: 'ast_char_automaton',
+              propId: 'ast_prop_compass',
+              charPos: 'center',
+              audioBuffer: null,
+              audioSig: ''
+            }
+          ]
+        };
+
+        // Références DOM principales
+        const canvas = document.getElementById('video-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasFrame = document.getElementById('canvas-frame');
+        const stageWrapper = document.getElementById('stage-wrapper');
+        const scrubber = document.getElementById('timeline-scrubber');
+        const timecodeLabel = document.getElementById('timecode-label');
+
+        // Variables Web Audio & Voix
+        let audioCtx = null;
+        let masterGain = null;
+        let voiceGain = null;
+        let musicGain = null;
+        let analyser = null;
+        let freqArray = null;
+        let mediaDest = null;
+        let musicTimer = null;
+        let musicStep = 0;
+        let customMusicNode = null;
+        let customVoiceNode = null;
+        let isPreviewingMusic = false;
+        let activeVoiceNodes = [];
+        let spokenScenes = new Set();
+        let speechKeepAlive = null;
+        let isSyncingVoices = false;
+        const previewVoiceCache = new Map();
+        const assetImgCache = new Map();
+
+        function showToast(msg) {
+          const box = document.getElementById('toast-box');
+          if (!box) return;
+          const el = document.createElement('div');
+          el.className = 'toast-msg';
+          el.textContent = msg;
+          box.appendChild(el);
+          setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 0.25s';
+            setTimeout(() => el.remove(), 260);
+          }, 3200);
+        }
+
+        function formatTime(sec) {
+          const s = Math.max(0, Math.floor(sec || 0));
+          const m = Math.floor(s / 60);
+          const r = s % 60;
+          return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        function getActiveScenes() {
+          return state.studioMode === 'story' ? state.storyScenes : state.scenes;
+        }
+
+        function getSceneVoiceText(sc) {
+          if (!sc) return '';
+          if (state.studioMode === 'story') return (sc.narration || '').trim();
+          return (sc.text || '').replace(/\*/g, '').trim();
+        }
+
+        function getAssetImageElement(asset) {
+          if (!asset || !asset.imgData) return null;
+          if (!assetImgCache.has(asset.id)) {
+            const im = new Image();
+            im.src = asset.imgData;
+            assetImgCache.set(asset.id, im);
+          }
+          return assetImgCache.get(asset.id);
+        }
+
+        // ============================================================
+        // MOTEUR AUDIO & VOIX (GAPLESS + SIGNATURE VOCALE)
+        // ============================================================
+        function getDesiredVoiceConfig(sc) {
+          const txt = getSceneVoiceText(sc).trim();
+          if (state.studioMode === 'story') {
+            const spId = sc.speakerId || 'narrator';
+            const profId = state.roleVoices[spId] || state.roleVoices.narrator || state.voiceProfiles[0]?.id;
+            const prof = state.voiceProfiles.find(p => p.id === profId) || state.voiceProfiles[0];
+            if (prof) {
+              return {
+                engine: prof.engine,
+                voiceName: prof.voiceName,
+                pitch: prof.pitch || 1.0,
+                uploadedBuffer: prof.audioBuffer || null,
+                sig: `story|${prof.id}|${prof.engine}|${prof.voiceName}|${prof.pitch || 1.0}|${txt}`
+              };
+            }
+          }
+          const engine = document.getElementById('voice-engine')?.value || 'gemini';
+          const voiceName = engine === 'gemini'
+            ? (document.getElementById('gemini-voice')?.value || 'Aoede')
+            : (document.getElementById('webspeech-voice')?.value || '');
+          return {
+            engine,
+            voiceName,
+            pitch: 1.0,
+            uploadedBuffer: null,
+            sig: `social|${engine}|${voiceName}|${txt}`
+          };
+        }
+
+        function invalidateOutdatedSceneVoices(list = getActiveScenes()) {
+          list.forEach(sc => {
+            const cfg = getDesiredVoiceConfig(sc);
+            if (sc.audioSig !== cfg.sig) {
+              sc.audioBuffer = null;
+              sc.audioSig = '';
+            }
+          });
+        }
+
+        function needsVoiceSync(list = getActiveScenes()) {
+          if (state.studioMode === 'social' && document.getElementById('voice-engine').value === 'custom') {
+            return false;
+          }
+          return list.some(sc => {
+            const txt = getSceneVoiceText(sc).trim();
+            if (!txt) return false;
+            const cfg = getDesiredVoiceConfig(sc);
+            if (cfg.engine === 'uploaded' && cfg.uploadedBuffer) {
+              return sc.audioSig !== cfg.sig;
+            }
+            if (cfg.engine === 'gemini') {
+              return !sc.audioBuffer || sc.audioSig !== cfg.sig;
+            }
+            return false;
+          });
+        }
+
+        function ensureAudioContext() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+            masterGain = audioCtx.createGain();
+            voiceGain = audioCtx.createGain();
+            musicGain = audioCtx.createGain();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            freqArray = new Uint8Array(analyser.frequencyBinCount);
+            mediaDest = audioCtx.createMediaStreamDestination();
+
+            voiceGain.gain.value = 1.0;
+            musicGain.gain.value = state.audio.musicVolume;
+            masterGain.gain.value = 1.0;
+
+            voiceGain.connect(masterGain);
+            musicGain.connect(masterGain);
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            masterGain.connect(mediaDest);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          const pill = document.getElementById('audio-status-pill');
+          if (pill) {
+            pill.textContent = '🔊 Son OK';
+            pill.classList.add('ok');
+          }
+          return audioCtx;
+        }
+
+        window.addEventListener('pointerdown', () => ensureAudioContext(), { once: true });
+        document.getElementById('audio-status-pill').addEventListener('click', () => {
+          ensureAudioContext();
+          showToast('🔊 Moteur audio débloqué et prêt !');
+        });
+
+        function trimSilenceBuffer(buffer) {
+          if (!buffer || !audioCtx) return buffer;
+          const ch = buffer.getChannelData(0);
+          const sr = buffer.sampleRate;
+          const thresh = 0.012;
+          let start = 0;
+          let end = ch.length - 1;
+          while (start < ch.length && Math.abs(ch[start]) < thresh) start++;
+          while (end > start && Math.abs(ch[end]) < thresh) end--;
+          start = Math.max(0, start - Math.floor(sr * 0.02));
+          end = Math.min(ch.length - 1, end + Math.floor(sr * 0.03));
+          const len = Math.max(1, end - start);
+          const out = audioCtx.createBuffer(buffer.numberOfChannels, len, sr);
+          for (let c = 0; c < buffer.numberOfChannels; c++) {
+            out.getChannelData(c).set(buffer.getChannelData(c).subarray(start, end));
+          }
+          return out;
+        }
+
+        function pcm16ToAudioBuffer(bytes, sampleRate = 24000) {
+          const samples = Math.floor(bytes.length / 2);
+          const buf = audioCtx.createBuffer(1, Math.max(1, samples), sampleRate);
+          const out = buf.getChannelData(0);
+          const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          for (let i = 0; i < samples; i++) {
+            out[i] = dv.getInt16(i * 2, true) / 32768;
+          }
+          return buf;
+        }
+
+        async function fetchGeminiVoiceBuffer(text, voiceName = 'Aoede', pitch = 1.0) {
+          ensureAudioContext();
+          const key = getApiKey();
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Lis naturellement en français : ${text}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: voiceName || 'Aoede' }
+                  }
+                }
+              }
+            })
+          });
+          if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+          if (!part) throw new Error('No inline audio data');
+          const b64 = part.inlineData.data;
+          const mime = part.inlineData.mimeType || 'audio/L16;rate=24000';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+          let rawBuf;
+          if (mime.includes('wav') || mime.includes('mp3') || mime.includes('ogg')) {
+            rawBuf = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
+          } else {
+            const rateMatch = mime.match(/rate=(\d+)/);
+            const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            rawBuf = pcm16ToAudioBuffer(bytes, sr);
+          }
+          const trimmed = trimSilenceBuffer(rawBuf);
+          trimmed._pitch = pitch || 1.0;
+          return trimmed;
+        }
+
+        // Voix navigateur (Web Speech API)
+        function populateBrowserVoices() {
+          const sel = document.getElementById('webspeech-voice');
+          if (!sel || !('speechSynthesis' in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const frVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('fr'));
+          const list = frVoices.length ? frVoices : voices;
+          sel.innerHTML = list.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+        }
+        if ('speechSynthesis' in window) {
+          populateBrowserVoices();
+          window.speechSynthesis.onvoiceschanged = populateBrowserVoices;
+        }
+
+        function stopAllVoices() {
+          activeVoiceNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+          activeVoiceNodes = [];
+          if (customVoiceNode) {
+            try { customVoiceNode.stop(); } catch (e) {}
+            customVoiceNode = null;
+          }
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          if (speechKeepAlive) {
+            clearInterval(speechKeepAlive);
+            speechKeepAlive = null;
+          }
+          state.audio.isSpeaking = false;
+        }
+
+        function speakBrowserTTS(text, rate = 1.1, voiceOverride = null, pitch = 1.0) {
+          if (!('speechSynthesis' in window) || !text) return;
+          try {
+            window.speechSynthesis.cancel();
+            const utt = new SpeechSynthesisUtterance(text);
+            utt.lang = 'fr-FR';
+            utt.rate = Math.min(2, Math.max(0.6, rate));
+            utt.pitch = Math.min(2, Math.max(0.5, pitch));
+            const voices = window.speechSynthesis.getVoices() || [];
+            const chosenName = voiceOverride || document.getElementById('webspeech-voice')?.value;
+            let v = voices.find(item => item.name === chosenName);
+            if (!v) v = voices.find(item => (item.lang || '').toLowerCase().startsWith('fr'));
+            if (v) utt.voice = v;
+            utt.onstart = () => { state.audio.isSpeaking = true; };
+            utt.onend = () => {
+              state.audio.isSpeaking = false;
+              if (speechKeepAlive) { clearInterval(speechKeepAlive); speechKeepAlive = null; }
+            };
+            utt.onerror = () => { state.audio.isSpeaking = false; };
+            window.speechSynthesis.speak(utt);
+            if (speechKeepAlive) clearInterval(speechKeepAlive);
+            speechKeepAlive = setInterval(() => {
+              if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.pause();
+                window.speechSynthesis.resume();
+              } else {
+                clearInterval(speechKeepAlive);
+                speechKeepAlive = null;
+              }
+            }, 9000);
+          } catch (e) {}
+        }
+
+        async function playVoiceSample(voiceName, engine = 'gemini', pitch = 1.0, uploadedBuf = null, sampleText = '') {
+          ensureAudioContext();
+          stopAllVoices();
+          const text = sampleText || 'Bonjour ! Voici un aperçu de ma voix studio pour votre prochaine création.';
+          if (engine === 'uploaded' && uploadedBuf) {
+            const src = audioCtx.createBufferSource();
+            src.buffer = uploadedBuf;
+            src.connect(voiceGain);
+            src.start(0);
+            activeVoiceNodes.push(src);
+            state.audio.isSpeaking = true;
+            src.onended = () => { state.audio.isSpeaking = false; };
+            return;
+          }
+          if (engine === 'webspeech') {
+            speakBrowserTTS(text, 1.05, voiceName, pitch);
+            return;
+          }
+          const cacheKey = `${voiceName}|${pitch}|${text}`;
+          try {
+            showToast(`🎙️ Aperçu Studio HD (${voiceName})...`);
+            let buf = previewVoiceCache.get(cacheKey);
+            if (!buf) {
+              buf = await fetchGeminiVoiceBuffer(text, voiceName, pitch);
+              previewVoiceCache.set(cacheKey, buf);
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.playbackRate.value = Math.min(1.4, Math.max(0.75, pitch));
+            src.connect(voiceGain);
+            src.start(0);
+            activeVoiceNodes.push(src);
+            state.audio.isSpeaking = true;
+            src.onended = () => { state.audio.isSpeaking = false; };
+          } catch (e) {
+            showToast('⚠️ Voix HD indisponible hors-ligne, aperçu navigateur lancé.');
+            speakBrowserTTS(text, 1.05, null, pitch);
+          }
+        }
+
+        async function syncAllVoicesGapless(forceAll = false) {
+          if (isSyncingVoices) return;
+          ensureAudioContext();
+          const engine = document.getElementById('voice-engine').value;
+          const rate = parseFloat(document.getElementById('voice-rate').value) || 1.1;
+          const targetScenes = getActiveScenes();
+
+          if (state.studioMode === 'social' && engine === 'custom') {
+            showToast('Utilisez votre fichier audio importé.');
+            return;
+          }
+
+          if (state.studioMode === 'social' && engine === 'webspeech') {
+            targetScenes.forEach(s => {
+              const cfg = getDesiredVoiceConfig(s);
+              s.audioBuffer = null;
+              s.audioSig = cfg.sig;
+              const txt = getSceneVoiceText(s);
+              const words = txt.trim().split(/\s+/).length;
+              s.duration = Math.max(2.0, parseFloat(((words * 0.37) / rate).toFixed(2)));
+            });
+            recalculateTimeline();
+            renderScenesList();
+            showToast('🎙️ Narration navigateur synchronisée !');
+            return;
+          }
+
+          isSyncingVoices = true;
+          const btn = document.getElementById('btn-sync-voices');
+          const storyBtn = document.getElementById('btn-story-sync-voices');
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ Mise à jour des voix HD...'; }
+          if (storyBtn) { storyBtn.disabled = true; storyBtn.textContent = '⏳ Mise à jour de la narration HD...'; }
+
+          try {
+            let okCount = 0;
+            let generatedCount = 0;
+            for (const sc of targetScenes) {
+              const txt = getSceneVoiceText(sc).trim();
+              if (!txt) continue;
+
+              const cfg = getDesiredVoiceConfig(sc);
+              if (!forceAll && sc.audioBuffer && sc.audioSig === cfg.sig) {
+                okCount++;
+                continue;
+              }
+
+              if (cfg.engine === 'uploaded' && cfg.uploadedBuffer) {
+                sc.audioBuffer = cfg.uploadedBuffer;
+                sc.audioSig = cfg.sig;
+                sc.duration = Math.max(1.8, parseFloat((cfg.uploadedBuffer.duration / rate).toFixed(2)));
+                okCount++;
+                continue;
+              }
+
+              if (cfg.engine === 'webspeech') {
+                sc.audioBuffer = null;
+                sc.audioSig = cfg.sig;
+                const words = txt.split(/\s+/).length;
+                sc.duration = Math.max(2.0, parseFloat(((words * 0.37) / rate).toFixed(2)));
+                okCount++;
+                continue;
+              }
+
+              const buf = await fetchGeminiVoiceBuffer(txt, cfg.voiceName, cfg.pitch);
+              sc.audioBuffer = buf;
+              sc.audioSig = cfg.sig;
+              sc.duration = Math.max(1.8, parseFloat((buf.duration / rate).toFixed(2)));
+              okCount++;
+              generatedCount++;
+            }
+            if (!okCount) throw new Error('Empty audio');
+            recalculateTimeline();
+            if (state.studioMode === 'story') renderStoryScenesList();
+            else renderScenesList();
+            if (generatedCount > 0) {
+              showToast(`🎙️ ${generatedCount} voix HD actualisée(s) et prêtes dans le rendu !`);
+            }
+          } catch (err) {
+            if (state.studioMode === 'social') {
+              document.getElementById('voice-engine').value = 'webspeech';
+              updateVoiceEngineVisibility();
+            }
+            targetScenes.forEach(s => {
+              const cfg = getDesiredVoiceConfig(s);
+              if (!s.audioBuffer || s.audioSig !== cfg.sig) {
+                s.audioBuffer = null;
+                s.audioSig = '';
+                const txt = getSceneVoiceText(s);
+                const words = txt.trim().split(/\s+/).length;
+                s.duration = Math.max(2.0, parseFloat(((words * 0.37) / rate).toFixed(2)));
+              }
+            });
+            recalculateTimeline();
+            if (state.studioMode === 'story') renderStoryScenesList();
+            else renderScenesList();
+            showToast('⚠️ API IA indisponible hors-ligne : bascule sur la voix du navigateur.');
+          } finally {
+            isSyncingVoices = false;
+            if (btn) { btn.disabled = false; btn.textContent = '⚡ Générer & Synchroniser Voix HD (0 blanc)'; }
+            if (storyBtn) { storyBtn.disabled = false; storyBtn.textContent = '⚡ Générer toute la narration HD (0 blanc)'; }
+          }
+        }
+
+        // ============================================================
+        // SYNTHÉTISEUR MUSICAL LIBRE DE DROIT + AUTO-DUCKING
+        // ============================================================
+        function playSynthStep(trackId, step) {
+          if (!audioCtx || !musicGain || trackId === 'none') return;
+          const now = audioCtx.currentTime;
+          const scale = trackId === 'cinema'
+            ? [146.83, 174.61, 220.0, 261.63, 293.66]
+            : trackId === 'lofi'
+            ? [196.0, 246.94, 293.66, 329.63, 392.0]
+            : [130.81, 164.81, 196.0, 246.94, 261.63];
+
+          // Kick sur les temps forts
+          if ((trackId === 'electro' || trackId === 'corporate') && step % 4 === 0) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+            g.gain.setValueAtTime(0.45, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(g);
+            g.connect(musicGain);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          }
+
+          // Basse / Nappe mélodique
+          if (step % 2 === 0 || trackId === 'electro') {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = trackId === 'cinema' ? 'sawtooth' : trackId === 'lofi' ? 'sine' : 'triangle';
+            const freq = scale[(step + Math.floor(step / 4)) % scale.length] * (step % 8 === 0 ? 0.5 : 1);
+            osc.frequency.setValueAtTime(freq, now);
+            const dur = trackId === 'cinema' ? 0.85 : 0.3;
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(trackId === 'cinema' ? 0.14 : 0.18, now + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            const flt = audioCtx.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.value = trackId === 'lofi' ? 900 : trackId === 'cinema' ? 1200 : 2400;
+
+            osc.connect(flt);
+            flt.connect(g);
+            g.connect(musicGain);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          }
+        }
+
+        function stopMusic() {
+          if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+          if (customMusicNode) {
+            try { customMusicNode.stop(); } catch (e) {}
+            customMusicNode = null;
+          }
+          isPreviewingMusic = false;
+        }
+
+        function startMusic(isPreview = false) {
+          ensureAudioContext();
+          stopMusic();
+          if (state.audio.musicTrack === 'none' && !state.audio.customMusicBuffer) return;
+          isPreviewingMusic = isPreview;
+
+          if (state.audio.customMusicBuffer && state.audio.musicTrack === 'custom') {
+            const src = audioCtx.createBufferSource();
+            src.buffer = state.audio.customMusicBuffer;
+            src.loop = true;
+            src.connect(musicGain);
+            src.start(0, isPreview ? 0 : (state.currentTime % state.audio.customMusicBuffer.duration));
+            customMusicNode = src;
+            return;
+          }
+
+          const track = MUSIC_TRACKS.find(t => t.id === state.audio.musicTrack) || MUSIC_TRACKS[0];
+          if (track.id === 'none') return;
+          const stepMs = Math.round((60000 / track.bpm) / 2);
+          musicStep = 0;
+          playSynthStep(track.id, musicStep++);
+          musicTimer = setInterval(() => playSynthStep(track.id, musicStep++), stepMs);
+        }
+
+        function updateDucking() {
+          if (!musicGain || !audioCtx) return;
+          const targetVol = state.audio.ducking && state.audio.isSpeaking
+            ? state.audio.musicVolume * 0.25
+            : state.audio.musicVolume;
+          musicGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.08);
+        }
+
+        // ============================================================
+        // TIMELINE & CONTRÔLES DE LECTURE
+        // ============================================================
+        function recalculateTimeline() {
+          const list = getActiveScenes();
+          const overlapMs = parseInt(document.getElementById('voice-overlap')?.value || '100', 10);
+          const overlapSec = state.studioMode === 'social' ? overlapMs / 1000 : 0.05;
+          let cursor = 0;
+          list.forEach((sc, idx) => {
+            sc.startTime = cursor;
+            const dur = Math.max(1.2, parseFloat(sc.duration) || 3.5);
+            sc.duration = dur;
+            cursor += dur - (idx < list.length - 1 ? Math.min(overlapSec, dur * 0.25) : 0);
+          });
+          state.totalDuration = Math.max(1, cursor);
+          if (state.currentTime > state.totalDuration) state.currentTime = 0;
+          updateTimecodeUI();
+
+          const storyBadge = document.getElementById('story-duration-badge');
+          if (storyBadge) {
+            const stTot = state.storyScenes.reduce((acc, s) => acc + (parseFloat(s.duration) || 5), 0);
+            storyBadge.textContent = `⏱ ${formatTime(stTot)} / 05:00 max`;
+          }
+        }
+
+        function updateTimecodeUI() {
+          timecodeLabel.textContent = `${formatTime(state.currentTime)} / ${formatTime(state.totalDuration)}`;
+          scrubber.value = Math.round((state.currentTime / Math.max(0.1, state.totalDuration)) * 1000);
+        }
+
+        async function startPlay() {
+          ensureAudioContext();
+          const activeList = getActiveScenes();
+          invalidateOutdatedSceneVoices(activeList);
+
+          if (needsVoiceSync(activeList)) {
+            const playBtn = document.getElementById('btn-play-pause');
+            if (playBtn) playBtn.textContent = '⏳';
+            showToast('🎙️ Actualisation de la nouvelle voix avant lecture...');
+            await syncAllVoicesGapless(false);
+          }
+
+          if (state.currentTime >= state.totalDuration - 0.05) {
+            state.currentTime = 0;
+          }
+          state.isPlaying = true;
+          state.lastTick = performance.now();
+          spokenScenes.clear();
+          document.getElementById('btn-play-pause').textContent = '⏸';
+          startMusic(false);
+
+          const isCustomVoiceMode = state.studioMode === 'social' && document.getElementById('voice-engine').value === 'custom';
+          if (isCustomVoiceMode && state.audio.customVoiceBuffer) {
+            const src = audioCtx.createBufferSource();
+            src.buffer = state.audio.customVoiceBuffer;
+            src.connect(voiceGain);
+            src.start(0, state.currentTime);
+            customVoiceNode = src;
+          }
+        }
+
+        function pausePlay() {
+          state.isPlaying = false;
+          document.getElementById('btn-play-pause').textContent = '▶';
+          stopMusic();
+          stopAllVoices();
+        }
+
+        function triggerSceneVoice(idx) {
+          if (spokenScenes.has(idx)) return;
+          spokenScenes.add(idx);
+          const isCustomVoiceMode = state.studioMode === 'social' && document.getElementById('voice-engine').value === 'custom';
+          if (isCustomVoiceMode && state.audio.customVoiceBuffer) return;
+
+          const activeList = getActiveScenes();
+          const sc = activeList[idx];
+          const txt = sc ? getSceneVoiceText(sc).trim() : '';
+          if (!sc || !txt) return;
+
+          const rate = parseFloat(document.getElementById('voice-rate').value) || 1.1;
+          const cfg = getDesiredVoiceConfig(sc);
+
+          if ((cfg.engine === 'gemini' || cfg.engine === 'uploaded') && sc.audioBuffer && sc.audioSig === cfg.sig && audioCtx) {
+            const src = audioCtx.createBufferSource();
+            src.buffer = sc.audioBuffer;
+            src.playbackRate.value = rate;
+            src.connect(voiceGain);
+            src.start(0);
+            state.audio.isSpeaking = true;
+            src.onended = () => { state.audio.isSpeaking = false; };
+            activeVoiceNodes.push(src);
+          } else if (!state.isExporting) {
+            const voiceOverride = cfg.engine === 'webspeech' ? cfg.voiceName : null;
+            const pitchOverride = cfg.pitch || 1.02;
+            speakBrowserTTS(txt, rate, voiceOverride, pitchOverride);
+          }
+        }
+
+        // ============================================================
+        // DIMENSIONNEMENT RESPONSIVE DU CANVAS
+        // ============================================================
+        function resizeCanvasStage() {
+          const ratios = { '9:16': [720, 1280], '1:1': [900, 900], '16:9': [1280, 720] };
+          const [cw, ch] = ratios[state.ratio] || ratios['9:16'];
+          canvas.width = cw;
+          canvas.height = ch;
+
+          const rect = stageWrapper.getBoundingClientRect();
+          const availW = Math.max(120, rect.width - 24);
+          const availH = Math.max(120, rect.height - 64);
+          const aspect = cw / ch;
+          let fw = availW;
+          let fh = fw / aspect;
+          if (fh > availH) {
+            fh = availH;
+            fw = fh * aspect;
+          }
+          canvasFrame.style.width = `${Math.floor(fw)}px`;
+          canvasFrame.style.height = `${Math.floor(fh)}px`;
+          document.getElementById('btn-ratio-cycle').textContent = state.ratio;
+        }
+        window.addEventListener('resize', resizeCanvasStage);
+
+        // ============================================================
+        // RENDU CANVAS 2D : MODE VIDÉO RÉSEAUX (CANVA STYLE)
+        // ============================================================
+        function drawSocialCanvas(clock) {
+          const W = canvas.width;
+          const H = canvas.height;
+          const t = state.currentTime;
+          const scenes = state.scenes;
+          if (!scenes.length) return;
+
+          let idx = 0;
+          for (let i = 0; i < scenes.length; i++) {
+            if (t >= (scenes[i].startTime || 0)) idx = i;
+          }
+          if (state.isPlaying) triggerSceneVoice(idx);
+
+          const sc = scenes[idx] || scenes[0];
+          const localT = Math.max(0, t - (sc.startTime || 0));
+          const progress = Math.min(1, localT / Math.max(0.1, sc.duration));
+
+          let energy = 0.08;
+          if (analyser && freqArray && (state.isPlaying || isPreviewingMusic || state.audio.isSpeaking)) {
+            analyser.getByteFrequencyData(freqArray);
+            let sum = 0;
+            for (let i = 0; i < 10; i++) sum += freqArray[i];
+            energy = (sum / 10) / 255;
+            if (state.audio.isSpeaking && energy < 0.2) {
+              energy = 0.28 + Math.abs(Math.sin(clock * 15)) * 0.35;
+            }
+          }
+          const vu = document.getElementById('vu-fill');
+          if (vu) vu.style.width = `${Math.min(100, Math.round(energy * 145))}%`;
+
+          ctx.save();
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, state.style.bg1);
+          grad.addColorStop(1, state.style.bg2);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Image de fond de scène + Ken Burns
+          if (sc.img && sc.img.complete && sc.img.naturalWidth > 0) {
+            ctx.save();
+            const kb = state.style.kenBurns ? 1.0 + progress * 0.14 : 1.02;
+            ctx.translate(W / 2, H / 2);
+            ctx.scale(kb, kb);
+            const ir = sc.img.width / sc.img.height;
+            const cr = W / H;
+            let dw = W, dh = H;
+            if (ir > cr) dw = dh * ir;
+            else dh = dw / ir;
+            ctx.globalAlpha = 0.48;
+            ctx.drawImage(sc.img, -dw / 2, -dh / 2, dw, dh);
+            ctx.restore();
+          }
+
+          // Formes 2D animées style Canva
+          if (state.style.shapes) {
+            ctx.save();
+            ctx.translate(W / 2, H / 2);
+            ctx.rotate(clock * 0.18);
+            for (let b = 0; b < 6; b++) {
+              ctx.rotate(Math.PI / 3);
+              ctx.fillStyle = state.style.accent;
+              ctx.globalAlpha = 0.035 + energy * 0.04;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(-W * 0.12, -Math.max(W, H));
+              ctx.lineTo(W * 0.12, -Math.max(W, H));
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = state.style.accent;
+            ctx.lineWidth = 4 + energy * 8;
+            for (let r = 1; r <= 3; r++) {
+              ctx.globalAlpha = 0.1 + energy * 0.14;
+              const rad = Math.min(W, H) * 0.16 * r + Math.sin(clock * 2.5 + r) * 20 + energy * 48;
+              ctx.beginPath();
+              ctx.arc(W / 2, H / 2, Math.max(12, rad), 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            for (let p = 0; p < 14; p++) {
+              const px = ((p * 173.1 + clock * (35 + p * 4)) % W + W) % W;
+              const py = ((p * 97.7 - clock * (28 + p * 3)) % H + H) % H;
+              ctx.fillStyle = state.style.accent;
+              ctx.globalAlpha = 0.16 + energy * 0.25;
+              ctx.beginPath();
+              ctx.arc(px, py, 3 + (p % 4) * 2 + energy * 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Animations d'entrée du texte cinétique
+          const enter = Math.min(1, localT / 0.35);
+          const easeOut = 1 - Math.pow(1 - enter, 3);
+          let tx = W / 2;
+          let ty = H / 2;
+          let tScale = 1;
+          let tAlpha = 1;
+
+          if (sc.anim === 'zoom') {
+            tScale = 0.5 + easeOut * 0.5 + energy * 0.05;
+            tAlpha = easeOut;
+          } else if (sc.anim === 'slide') {
+            tx = W / 2 + (1 - easeOut) * W * 0.45;
+            tAlpha = easeOut;
+          } else if (sc.anim === 'pop') {
+            tScale = enter < 0.7 ? 0.2 + (enter / 0.7) * 0.95 : 1.15 - ((enter - 0.7) / 0.3) * 0.15;
+          } else if (sc.anim === 'shake') {
+            const amp = (1 - easeOut) * 24 + energy * 8;
+            tx = W / 2 + Math.sin(clock * 55) * amp;
+            ty = H / 2 + Math.cos(clock * 48) * amp * 0.6;
+          } else if (sc.anim === 'glitch') {
+            if (Math.sin(clock * 28) > 0.7) tx += (Math.random() - 0.5) * 18;
+          }
+
+          // Découpage des mots avec détection des *mots-clés*
+          const rawWords = (sc.text || '').split(/\s+/).filter(Boolean);
+          const visibleCount = sc.anim === 'typewriter'
+            ? Math.max(1, Math.ceil(progress * rawWords.length * 1.4))
+            : rawWords.length;
+          const activeWordIdx = Math.floor(progress * rawWords.length * 1.05);
+
+          const fontSize = Math.round(Math.min(W, H) * 0.075);
+          ctx.font = `900 ${fontSize}px ${state.style.font}`;
+          const maxW = W * 0.84;
+          const spaceW = ctx.measureText(' ').width;
+
+          const lines = [];
+          let curLine = [];
+          let curW = 0;
+          rawWords.slice(0, visibleCount).forEach((raw, wi) => {
+            const isHighlight = raw.startsWith('*') || raw.endsWith('*');
+            const clean = raw.replace(/\*/g, '');
+            const ww = ctx.measureText(clean).width;
+            if (curLine.length && curW + spaceW + ww > maxW) {
+              lines.push(curLine);
+              curLine = [{ text: clean, w: ww, hl: isHighlight, idx: wi }];
+              curW = ww;
+            } else {
+              curLine.push({ text: clean, w: ww, hl: isHighlight, idx: wi });
+              curW += (curLine.length > 1 ? spaceW : 0) + ww;
+            }
+          });
+          if (curLine.length) lines.push(curLine);
+
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.scale(tScale, tScale);
+          ctx.globalAlpha = tAlpha;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+
+          const lineH = fontSize * 1.28;
+          const startY = -((lines.length - 1) * lineH) / 2;
+
+          lines.forEach((ln, li) => {
+            const totalW = ln.reduce((a, b) => a + b.w, 0) + spaceW * (ln.length - 1);
+            let cx = -totalW / 2;
+            const y = startY + li * lineH;
+            ln.forEach(item => {
+              const isKaraoke = state.style.karaoke && item.idx === activeWordIdx;
+              if (item.hl || isKaraoke) {
+                ctx.fillStyle = state.style.accent;
+                ctx.globalAlpha = isKaraoke ? 0.95 : 0.22;
+                ctx.beginPath();
+                ctx.roundRect(cx - 10, y - fontSize * 0.56, item.w + 20, fontSize * 1.12, 14);
+                ctx.fill();
+                ctx.globalAlpha = tAlpha;
+              }
+              ctx.fillStyle = isKaraoke ? '#09090d' : (item.hl ? state.style.accent : state.style.textColor);
+              ctx.shadowColor = 'rgba(0,0,0,0.45)';
+              ctx.shadowBlur = 14;
+              ctx.fillText(item.text, cx, y);
+              ctx.shadowBlur = 0;
+              cx += item.w + spaceW;
+            });
+          });
+          ctx.restore();
+
+          // Barre de progression en haut
+          const pct = Math.min(1, state.currentTime / Math.max(0.1, state.totalDuration));
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.fillRect(0, 0, W, 10);
+          ctx.fillStyle = state.style.accent;
+          ctx.fillRect(0, 0, W * pct, 10);
+          ctx.restore();
+        }
+
+        // ============================================================
+        // RENDU CANVAS 2D : STUDIO HISTOIRES 5 MIN (MISE EN SCÈNE)
+        // ============================================================
+        function analyzeNarrationStaging(text, explicitStaging = 'auto') {
+          const t = (text || '').toLowerCase();
+          const has = (rx) => rx.test(t);
+
+          let mode = explicitStaging && explicitStaging !== 'auto' ? explicitStaging : 'dialogue';
+          if (mode === 'auto' || explicitStaging === 'auto') {
+            if (has(/combat|épée|attaque|explos|orage|tonnerre|tempête|danger|choc|foudre|bataille|frapp/)) mode = 'action';
+            else if (has(/magi|boussol|lumière|lumin|brill|vibr|ouvr|passage|secret|étoile|cœur|unir|unirent|pouvoir|cristal|portail|révél/)) mode = 'magic';
+            else if (has(/vol|ciel|nuage|flott|suspend|oiseau|aile|espace|planète|horizon|s'élev/)) mode = 'float';
+            else if (has(/march|cour|avanc|voyag|chemin|sentier|pas|départ|travers|fuir|fuy|explor|forêt|route/)) mode = 'walk';
+            else if (has(/nuit|ombre|brume|mystèr|silence|sombre|peur|caché|ruine|oublié|murmur/)) mode = 'mystery';
+            else mode = 'dialogue';
+          }
+
+          return {
+            mode,
+            hasNight: has(/nuit|nocturn|étoile|lune|sombre|ombre/),
+            hasSun: has(/soleil|doré|aube|crépuscule|jour|matin|horizon/),
+            hasClouds: has(/nuage|ciel|flott|suspend|vent/),
+            hasForest: has(/forêt|arbre|bois|luciole|sentier|feuille/),
+            hasCity: has(/cité|tour|atelier|horlog|ville|château|pont|ruine|mécanique/),
+            hasFog: has(/brume|brouillard|fumée|mystèr|ombre/),
+            hasStorm: has(/orage|pluie|tempête|tonnerre|foudre|vent/),
+            hasPortal: has(/passage|portail|ouvr|unir|unirent|lueur|rayon|lumineu/)
+          };
+        }
+
+        function drawStoryCanvas(clock) {
+          const W = canvas.width;
+          const H = canvas.height;
+          const t = state.currentTime;
+          const scenes = state.storyScenes;
+          if (!scenes.length) return;
+
+          let idx = 0;
+          for (let i = 0; i < scenes.length; i++) {
+            if (t >= (scenes[i].startTime || 0)) idx = i;
+          }
+
+          if (state.isPlaying) triggerSceneVoice(idx);
+
+          const sc = scenes[idx] || scenes[0];
+          const prevSc = idx > 0 ? scenes[idx - 1] : null;
+          const localT = Math.max(0, t - (sc.startTime || 0));
+          const progress = Math.min(1, localT / Math.max(0.1, sc.duration));
+
+          let energy = 0.08;
+          if (analyser && freqArray && (state.isPlaying || isPreviewingMusic || state.audio.isSpeaking)) {
+            analyser.getByteFrequencyData(freqArray);
+            let sum = 0;
+            for (let i = 0; i < 10; i++) sum += freqArray[i];
+            energy = (sum / 10) / 255;
+            if (state.audio.isSpeaking && energy < 0.22) {
+              energy = 0.34 + Math.abs(Math.sin(clock * 17)) * 0.36;
+            }
+          }
+          const vu = document.getElementById('vu-fill');
+          if (vu) vu.style.width = `${Math.min(100, Math.round(energy * 145))}%`;
+
+          ctx.save();
+          ctx.fillStyle = '#07080c';
+          ctx.fillRect(0, 0, W, H);
+
+          const renderShotLayer = (sceneObj, pProg, clk) => {
+            const decor = state.assetBank.find(a => a.id === sceneObj.decorId);
+            const char1 = state.assetBank.find(a => a.id === sceneObj.characterId);
+            const char2 = state.assetBank.find(a => a.id === sceneObj.secondaryCharId);
+            const prop = state.assetBank.find(a => a.id === sceneObj.propId);
+            const stage = analyzeNarrationStaging(sceneObj.narration, sceneObj.staging || 'auto');
+
+            let camScale = 1.0;
+            let camX = 0;
+            let camY = 0;
+            let camRot = 0;
+            const easeProg = pProg * pProg * (3 - 2 * pProg);
+
+            switch (sceneObj.shotType) {
+              case 'wide': camScale = 1.0 + easeProg * 0.06; break;
+              case 'medium': camScale = 1.2 + easeProg * 0.06; camY = -H * 0.03; break;
+              case 'closeup': camScale = 1.58 + easeProg * 0.1; camY = -H * 0.1; break;
+              case 'extreme_cu': camScale = 2.05 + easeProg * 0.12; camY = -H * 0.14; break;
+              case 'low_angle': camScale = 1.28 + easeProg * 0.06; camY = H * 0.07 - easeProg * 36; camRot = -0.022; break;
+              case 'high_angle': camScale = 1.25; camY = -H * 0.08 + easeProg * 34; camRot = 0.022; break;
+              case 'pan_left': camScale = 1.22; camX = (0.5 - easeProg) * W * 0.2; break;
+              case 'pan_right': camScale = 1.22; camX = (easeProg - 0.5) * W * 0.2; break;
+              case 'push_in': camScale = 1.02 + easeProg * 0.36; break;
+              case 'pull_out': camScale = 1.38 - easeProg * 0.34; break;
+              case 'ots': camScale = 1.32; camX = -W * 0.07; break;
+              case 'pov':
+                camScale = 1.15 + Math.sin(clk * 2.8) * 0.025;
+                camY = Math.sin(clk * 5.2) * 14;
+                camX = Math.cos(clk * 2.6) * 10;
+                break;
+              case 'silhouette': camScale = 1.12 + easeProg * 0.06; break;
+              case 'diptych': camScale = 1.0; break;
+            }
+
+            if (stage.mode === 'action' || stage.hasStorm) {
+              const shake = (stage.mode === 'action' ? 9 : 4) * (0.4 + energy);
+              camX += Math.sin(clk * 42) * shake;
+              camY += Math.cos(clk * 37) * shake * 0.7;
+            }
+
+            ctx.save();
+            ctx.translate(W / 2 + camX, H / 2 + camY);
+            ctx.rotate(camRot);
+            ctx.scale(camScale, camScale);
+            ctx.translate(-W / 2, -H / 2);
+
+            // 1. Ciel & Décor en parallaxe
+            const c1 = decor?.col1 || (stage.hasNight ? '#0b1026' : '#131629');
+            const c2 = decor?.col2 || (stage.hasSun ? '#d97706' : '#3b1d5e');
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+            skyGrad.addColorStop(0, c1);
+            skyGrad.addColorStop(0.65, c2);
+            skyGrad.addColorStop(1, '#090a12');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(-W * 0.25, -H * 0.25, W * 1.5, H * 1.5);
+
+            const decorImg = getAssetImageElement(decor);
+            const parallaxShift = stage.mode === 'walk' ? -pProg * W * 0.12 : (pProg - 0.5) * -W * 0.04;
+
+            if (decorImg && decorImg.complete && decorImg.naturalWidth > 0) {
+              const ir = decorImg.width / decorImg.height;
+              const cr = W / H;
+              let dw = W * 1.16, dh = H * 1.16;
+              if (ir > cr) dw = dh * ir;
+              else dh = dw / ir;
+              ctx.globalAlpha = 0.88;
+              ctx.drawImage(decorImg, (W - dw) / 2 + parallaxShift, (H - dh) / 2, dw, dh);
+              ctx.globalAlpha = 1;
+            } else {
+              const orbX = W * 0.72 + parallaxShift * 0.2;
+              const orbY = H * 0.24 - easeProg * 20;
+              const orbR = Math.min(W, H) * 0.13;
+              const orbGlow = ctx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, orbR * 2.4);
+              orbGlow.addColorStop(0, stage.hasNight ? 'rgba(224,242,254,0.85)' : 'rgba(253,224,71,0.85)');
+              orbGlow.addColorStop(0.4, stage.hasNight ? 'rgba(56,189,248,0.22)' : 'rgba(245,158,11,0.28)');
+              orbGlow.addColorStop(1, 'transparent');
+              ctx.fillStyle = orbGlow;
+              ctx.beginPath(); ctx.arc(orbX, orbY, orbR * 2.4, 0, Math.PI * 2); ctx.fill();
+
+              if (stage.hasClouds || stage.mode === 'float' || decor?.mood === 'dusk' || decor?.mood === 'day') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                for (let cl = 0; cl < 5; cl++) {
+                  const cx = ((cl * W * 0.34 + clk * (18 + cl * 5)) % (W * 1.4)) - W * 0.2;
+                  const cy = H * (0.16 + (cl % 3) * 0.11);
+                  ctx.beginPath();
+                  ctx.ellipse(cx, cy, W * 0.16, H * 0.045, 0, 0, Math.PI * 2);
+                  ctx.ellipse(cx + W * 0.07, cy - 12, W * 0.11, H * 0.04, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+
+              ctx.save();
+              ctx.translate(parallaxShift * 0.55, 0);
+              if (stage.hasCity || decor?.id === 'ast_decor_skycity') {
+                ctx.fillStyle = 'rgba(10, 12, 24, 0.55)';
+                [0.12, 0.28, 0.48, 0.68, 0.86].forEach((tx, ti) => {
+                  const tw = W * (0.06 + (ti % 2) * 0.03);
+                  const th = H * (0.28 + (ti % 3) * 0.11);
+                  ctx.fillRect(W * tx - tw / 2, H * 0.78 - th, tw, th);
+                  ctx.beginPath();
+                  ctx.moveTo(W * tx - tw * 0.6, H * 0.78 - th);
+                  ctx.lineTo(W * tx, H * 0.78 - th - 48);
+                  ctx.lineTo(W * tx + tw * 0.6, H * 0.78 - th);
+                  ctx.fill();
+                });
+                ctx.save();
+                ctx.translate(W * 0.5, H * 0.48);
+                ctx.rotate(clk * 0.35);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.lineWidth = 10;
+                ctx.beginPath(); ctx.arc(0, 0, Math.min(W, H) * 0.22, 0, Math.PI * 2); ctx.stroke();
+                for (let g = 0; g < 12; g++) {
+                  ctx.rotate(Math.PI / 6);
+                  ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+                  ctx.fillRect(-8, -Math.min(W, H) * 0.26, 16, 26);
+                }
+                ctx.restore();
+              } else if (stage.hasForest || decor?.mood === 'forest') {
+                for (let tr = 0; tr < 9; tr++) {
+                  const tx = W * (tr * 0.13 - 0.05);
+                  const th = H * (0.36 + (tr % 3) * 0.1);
+                  ctx.fillStyle = 'rgba(4, 18, 16, 0.72)';
+                  ctx.fillRect(tx - 10, H * 0.82 - th, 20, th);
+                  ctx.beginPath();
+                  ctx.arc(tx, H * 0.82 - th, 42 + (tr % 2) * 18, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              } else {
+                ctx.fillStyle = 'rgba(8, 10, 18, 0.48)';
+                ctx.beginPath();
+                ctx.moveTo(-160, H);
+                ctx.lineTo(-160, H * 0.62);
+                ctx.lineTo(W * 0.22, H * 0.42);
+                ctx.lineTo(W * 0.54, H * 0.58);
+                ctx.lineTo(W * 0.82, H * 0.38);
+                ctx.lineTo(W + 160, H * 0.56);
+                ctx.lineTo(W + 160, H);
+                ctx.fill();
+              }
+              ctx.restore();
+
+              ctx.fillStyle = 'rgba(6, 7, 14, 0.82)';
+              ctx.beginPath();
+              ctx.moveTo(-160, H);
+              ctx.lineTo(-160, H * 0.76);
+              ctx.quadraticCurveTo(W * 0.5, H * 0.71, W + 160, H * 0.77);
+              ctx.lineTo(W + 160, H);
+              ctx.fill();
+            }
+
+            // 2. Rayons de lumière & Portail magique
+            if (stage.mode === 'magic' || stage.hasPortal || stage.hasSun) {
+              ctx.save();
+              const rayOriginX = stage.hasPortal ? W * 0.5 : W * 0.72;
+              const rayOriginY = stage.hasPortal ? H * 0.48 : H * 0.15;
+              ctx.translate(rayOriginX, rayOriginY);
+              ctx.rotate(Math.sin(clk * 0.5) * 0.15 + (stage.hasPortal ? clk * 0.25 : 0));
+              for (let r = 0; r < 5; r++) {
+                ctx.rotate((Math.PI * 2) / 5);
+                const rGrad = ctx.createLinearGradient(0, 0, 0, Math.max(W, H) * 0.85);
+                rGrad.addColorStop(0, stage.hasPortal ? 'rgba(56, 189, 248, 0.26)' : 'rgba(253, 224, 71, 0.16)');
+                rGrad.addColorStop(1, 'transparent');
+                ctx.fillStyle = rGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-65, Math.max(W, H) * 0.85);
+                ctx.lineTo(65, Math.max(W, H) * 0.85);
+                ctx.closePath();
+                ctx.fill();
+              }
+              ctx.restore();
+
+              if (stage.hasPortal) {
+                const portalR = Math.min(W, H) * (0.08 + easeProg * 0.16) + energy * 18;
+                const pGrad = ctx.createRadialGradient(W * 0.5, H * 0.48, 4, W * 0.5, H * 0.48, portalR * 1.8);
+                pGrad.addColorStop(0, 'rgba(255,255,255,0.92)');
+                pGrad.addColorStop(0.35, 'rgba(56,189,248,0.55)');
+                pGrad.addColorStop(0.7, 'rgba(168,85,247,0.22)');
+                pGrad.addColorStop(1, 'transparent');
+                ctx.fillStyle = pGrad;
+                ctx.beginPath();
+                ctx.arc(W * 0.5, H * 0.48, portalR * 1.8, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // 3. Personnages animés
+            const activeSpeakerId = sceneObj.speakerId || 'narrator';
+            const charPositions = {};
+
+            const drawAnimatedCharacter = (ch, baseXRatio, scaleMult, isSilhouette, facingDir = 1) => {
+              if (!ch) return;
+              const isTalking = state.audio.isSpeaking && (activeSpeakerId === ch.id || activeSpeakerId === 'narrator');
+              const size = Math.min(W, H) * 0.34 * scaleMult;
+
+              let moveX = 0, moveY = 0, bodyTilt = 0;
+              if (stage.mode === 'walk') {
+                moveX = (pProg - 0.5) * W * 0.24 * facingDir;
+                moveY = -Math.abs(Math.sin(clk * 7.5)) * 18;
+                bodyTilt = Math.sin(clk * 7.5) * 0.045;
+              } else if (stage.mode === 'float') {
+                moveY = Math.sin(clk * 2.2) * 26 - 30;
+                bodyTilt = Math.sin(clk * 1.5) * 0.05;
+              } else if (stage.mode === 'action') {
+                moveX = Math.sin(pProg * Math.PI) * 35 * facingDir;
+                moveY = -Math.abs(Math.sin(clk * 11)) * 12;
+                bodyTilt = 0.08 * facingDir;
+              } else if (stage.mode === 'magic') {
+                moveY = Math.sin(clk * 3.0) * 10 - easeProg * 12;
+              } else {
+                moveY = Math.sin(clk * 2.8) * 6;
+              }
+
+              const talkBob = isTalking ? Math.abs(Math.sin(clk * 16)) * (7 + energy * 10) : 0;
+              const cx = W * baseXRatio + moveX;
+              const cy = H * 0.66 + moveY - talkBob;
+              charPositions[ch.id] = { x: cx, y: cy, size };
+
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+              ctx.beginPath();
+              ctx.ellipse(cx, H * 0.81, size * 0.38, size * 0.09, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.translate(cx, cy);
+              ctx.rotate(bodyTilt);
+
+              const haloR = size * (isTalking ? 1.05 + energy * 0.3 : 0.82);
+              const halo = ctx.createRadialGradient(0, -size * 0.1, 10, 0, -size * 0.1, haloR);
+              halo.addColorStop(0, (ch.col1 || '#38bdf8') + (isTalking ? '77' : '38'));
+              halo.addColorStop(1, 'transparent');
+              ctx.fillStyle = halo;
+              ctx.beginPath(); ctx.arc(0, -size * 0.1, haloR, 0, Math.PI * 2); ctx.fill();
+
+              const chImg = getAssetImageElement(ch);
+              if (chImg && chImg.complete && chImg.naturalWidth > 0 && !isSilhouette) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(-size * 0.52, -size * 0.64, size * 1.04, size * 1.22, 28);
+                ctx.clip();
+                ctx.drawImage(chImg, -size * 0.52, -size * 0.64, size * 1.04, size * 1.22);
+                ctx.restore();
+                ctx.strokeStyle = isTalking ? (ch.col2 || '#fbbf24') : 'rgba(255,255,255,0.28)';
+                ctx.lineWidth = isTalking ? 5 + energy * 4 : 2;
+                ctx.beginPath();
+                ctx.roundRect(-size * 0.52, -size * 0.64, size * 1.04, size * 1.22, 28);
+                ctx.stroke();
+              } else {
+                const cloakWave = Math.sin(clk * 4.5) * 14 + (stage.mode === 'walk' || stage.mode === 'action' ? 18 : 0);
+                ctx.fillStyle = isSilhouette ? '#05060a' : (ch.col1 || '#38bdf8');
+                ctx.globalAlpha = 0.82;
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.24, -size * 0.14);
+                ctx.quadraticCurveTo(-size * 0.52 - cloakWave, size * 0.25, -size * 0.46 - cloakWave * 1.2, size * 0.58);
+                ctx.lineTo(size * 0.34, size * 0.56);
+                ctx.lineTo(size * 0.24, -size * 0.14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                const stride = stage.mode === 'walk' ? Math.sin(clk * 7.5) * 18 : 0;
+                ctx.strokeStyle = isSilhouette ? '#040508' : '#1e293b';
+                ctx.lineWidth = size * 0.12;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.12, size * 0.35); ctx.lineTo(-size * 0.14 - stride, size * 0.64);
+                ctx.moveTo(size * 0.12, size * 0.35); ctx.lineTo(size * 0.14 + stride, size * 0.64);
+                ctx.stroke();
+
+                ctx.fillStyle = isSilhouette ? '#040508' : (ch.col1 || '#38bdf8');
+                ctx.beginPath();
+                ctx.roundRect(-size * 0.28, -size * 0.16, size * 0.56, size * 0.58, 26);
+                ctx.fill();
+
+                const armAngle = stage.mode === 'magic' ? -0.95 + Math.sin(clk * 5) * 0.15
+                  : stage.mode === 'action' ? -0.7 + Math.sin(clk * 14) * 0.25
+                  : isTalking ? -0.25 - energy * 0.5
+                  : Math.sin(clk * 7.5) * (stage.mode === 'walk' ? 0.45 : 0.06);
+                ctx.strokeStyle = isSilhouette ? '#040508' : (ch.col2 || '#fbbf24');
+                ctx.lineWidth = size * 0.1;
+                ctx.beginPath();
+                ctx.moveTo(size * 0.24, -size * 0.04);
+                ctx.lineTo(size * 0.24 + Math.cos(armAngle) * size * 0.32 * facingDir, -size * 0.04 + Math.sin(armAngle) * size * 0.32);
+                ctx.stroke();
+
+                const headNod = isTalking ? Math.sin(clk * 12) * 4 : 0;
+                ctx.fillStyle = isSilhouette ? '#040508' : (ch.col2 || '#fbbf24');
+                ctx.beginPath();
+                ctx.arc(0, -size * 0.38 + headNod, size * 0.23, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (!isSilhouette) {
+                  const isBlinking = (clk % 4.2) > 4.05;
+                  ctx.fillStyle = '#09090d';
+                  if (isBlinking) {
+                    ctx.fillRect(-size * 0.1, -size * 0.41 + headNod, size * 0.07, 3);
+                    ctx.fillRect(size * 0.04, -size * 0.41 + headNod, size * 0.07, 3);
+                  } else {
+                    ctx.beginPath();
+                    ctx.arc(-size * 0.07, -size * 0.41 + headNod, size * 0.032, 0, Math.PI * 2);
+                    ctx.arc(size * 0.07, -size * 0.41 + headNod, size * 0.032, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  if (isTalking) {
+                    ctx.fillStyle = '#09090d';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -size * 0.29 + headNod, size * 0.055, size * (0.018 + energy * 0.05), 0, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+              }
+
+              if (isTalking && !isSilhouette) {
+                ctx.strokeStyle = ch.col2 || '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.45 * energy;
+                ctx.beginPath();
+                ctx.arc(0, -size * 0.36, size * (0.28 + (clk * 1.8 % 0.45)), -0.6, 0.6);
+                ctx.stroke();
+              }
+              ctx.restore();
+            };
+
+            const isSil = sceneObj.shotType === 'silhouette';
+            if (sceneObj.shotType === 'diptych' && char1 && char2) {
+              drawAnimatedCharacter(char1, 0.28, 0.95, false, 1);
+              drawAnimatedCharacter(char2, 0.72, 0.95, false, -1);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(W / 2 - 4, 0, 8, H);
+            } else {
+              const p1X = sceneObj.charPos === 'left' ? 0.3 : sceneObj.charPos === 'right' ? 0.7 : (char2 ? 0.34 : 0.5);
+              drawAnimatedCharacter(char1, p1X, 1.0, isSil, p1X > 0.5 ? -1 : 1);
+              if (char2) {
+                drawAnimatedCharacter(char2, p1X < 0.5 ? 0.7 : 0.3, 0.9, isSil, p1X < 0.5 ? -1 : 1);
+              }
+            }
+
+            // 4. Accessoire & Faisceau magique
+            if (prop) {
+              const p1Pos = char1 ? charPositions[char1.id] : null;
+              const px = stage.mode === 'magic' && p1Pos ? (char2 ? W * 0.5 : p1Pos.x + W * 0.14) : W * 0.76;
+              const py = (stage.mode === 'magic' ? H * 0.48 : H * 0.68) + Math.sin(clk * 3.4) * 14;
+              const pSize = Math.min(W, H) * (stage.mode === 'magic' ? 0.17 + energy * 0.03 : 0.14);
+
+              if (stage.mode === 'magic' && p1Pos) {
+                ctx.save();
+                ctx.strokeStyle = prop.col1 || '#fbbf24';
+                ctx.lineWidth = 4 + energy * 8;
+                ctx.globalAlpha = 0.55 + Math.sin(clk * 12) * 0.25;
+                ctx.beginPath();
+                ctx.moveTo(p1Pos.x, p1Pos.y - p1Pos.size * 0.1);
+                ctx.quadraticCurveTo((p1Pos.x + px) / 2, py - 50, px, py);
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(Math.sin(clk * 2.2) * 0.12);
+              const propGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, pSize * 1.3);
+              propGlow.addColorStop(0, (prop.col1 || '#fbbf24') + '88');
+              propGlow.addColorStop(1, 'transparent');
+              ctx.fillStyle = propGlow;
+              ctx.beginPath(); ctx.arc(0, 0, pSize * 1.3, 0, Math.PI * 2); ctx.fill();
+
+              ctx.fillStyle = 'rgba(10, 12, 22, 0.78)';
+              ctx.strokeStyle = prop.col1 || '#fbbf24';
+              ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(0, 0, pSize * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.font = `${Math.round(pSize * 0.68)}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(prop.emoji || '🗡️', 0, 2);
+              ctx.restore();
+            }
+
+            // 5. Brume & Éclairs
+            if (stage.hasFog || stage.mode === 'mystery') {
+              ctx.save();
+              for (let fg = 0; fg < 3; fg++) {
+                const fx = ((fg * W * 0.5 + clk * (22 + fg * 10)) % (W * 1.5)) - W * 0.25;
+                const fogGrad = ctx.createRadialGradient(fx, H * 0.8, 10, fx, H * 0.8, W * 0.42);
+                fogGrad.addColorStop(0, 'rgba(148, 163, 184, 0.22)');
+                fogGrad.addColorStop(1, 'transparent');
+                ctx.fillStyle = fogGrad;
+                ctx.fillRect(-W * 0.2, H * 0.45, W * 1.4, H * 0.55);
+              }
+              ctx.restore();
+            }
+
+            if ((stage.mode === 'action' || stage.hasStorm) && Math.sin(clk * 13.7) > 0.96) {
+              ctx.fillStyle = 'rgba(224, 242, 254, 0.32)';
+              ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+            }
+
+            ctx.restore();
+
+            // 6. Particules atmosphériques
+            const activePart = (sceneObj.particles && sceneObj.particles !== 'none')
+              ? sceneObj.particles
+              : (stage.hasStorm ? 'rain' : stage.mode === 'magic' ? 'fireflies' : 'none');
+
+            if (activePart && activePart !== 'none') {
+              ctx.save();
+              const count = activePart === 'rain' ? 42 : 34;
+              for (let i = 0; i < count; i++) {
+                const seed = (i * 97.3) % 1;
+                const px = ((seed * W + clk * (activePart === 'rain' ? -110 : 28 + (i % 4) * 8)) % W + W) % W;
+                const py = ((i * 53.7 + clk * (activePart === 'rain' ? 620 : activePart === 'embers' ? -85 : 42)) % H + H) % H;
+                if (activePart === 'rain') {
+                  ctx.strokeStyle = 'rgba(186, 230, 253, 0.52)';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 10, py + 28); ctx.stroke();
+                } else {
+                  const pulse = 0.5 + 0.5 * Math.sin(clk * 5 + i);
+                  ctx.fillStyle = activePart === 'embers' ? `rgba(251, 146, 60, ${0.45 + pulse * 0.45})`
+                    : activePart === 'fireflies' ? `rgba(167, 243, 208, ${0.45 + pulse * 0.5})`
+                    : `rgba(255, 255, 255, ${0.35 + pulse * 0.5})`;
+                  ctx.beginPath();
+                  ctx.arc(px, py, activePart === 'snow' ? 4.5 : 3 + pulse * 2.5, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+              ctx.restore();
+            }
+
+            const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+            vig.addColorStop(0, 'transparent');
+            vig.addColorStop(1, 'rgba(4, 5, 10, 0.55)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, W, H);
+          };
+
+          // Transitions cinématographiques
+          if (prevSc && localT < 0.6 && sc.transition && sc.transition !== 'cut') {
+            const trRatio = Math.min(1, localT / 0.6);
+            const easeTr = trRatio * trRatio * (3 - 2 * trRatio);
+            if (sc.transition === 'crossfade') {
+              renderShotLayer(sc, progress, clock);
+              ctx.save();
+              ctx.globalAlpha = 1 - easeTr;
+              renderShotLayer(prevSc, 1.0, clock);
+              ctx.restore();
+            } else if (sc.transition === 'wipe') {
+              renderShotLayer(prevSc, 1.0, clock);
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(0, 0, W * easeTr, H);
+              ctx.clip();
+              renderShotLayer(sc, progress, clock);
+              ctx.restore();
+            } else if (sc.transition === 'iris') {
+              renderShotLayer(prevSc, 1.0, clock);
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(W / 2, H / 2, Math.hypot(W, H) * 0.65 * easeTr, 0, Math.PI * 2);
+              ctx.clip();
+              renderShotLayer(sc, progress, clock);
+              ctx.restore();
+            } else if (sc.transition === 'flash') {
+              renderShotLayer(sc, progress, clock);
+              ctx.fillStyle = `rgba(255, 255, 255, ${(1 - easeTr) * 0.9})`;
+              ctx.fillRect(0, 0, W, H);
+            } else {
+              renderShotLayer(sc, progress, clock);
+            }
+          } else {
+            renderShotLayer(sc, progress, clock);
+          }
+
+          const letterbox = document.getElementById('story-letterbox')?.checked;
+          const barH = letterbox ? Math.round(H * 0.08) : 0;
+          if (letterbox) {
+            ctx.fillStyle = '#040406';
+            ctx.fillRect(0, 0, W, barH);
+            ctx.fillRect(0, H - barH, W, barH);
+          }
+
+          if (sc.title) {
+            const spAsset = state.assetBank.find(a => a.id === sc.speakerId);
+            const spBadge = spAsset ? `${spAsset.emoji || '🧙'} ${spAsset.name}` : '📖 Narrateur';
+            ctx.save();
+            ctx.fillStyle = 'rgba(9, 9, 13, 0.72)';
+            ctx.beginPath();
+            ctx.roundRect(28, barH + 20, Math.min(W - 56, 520), 46, 12);
+            ctx.fill();
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = '800 21px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${sc.title}  •  ${spBadge}`, 44, barH + 43);
+            ctx.restore();
+          }
+
+          if (document.getElementById('story-subtitles')?.checked && sc.narration) {
+            const fontSize = Math.round(Math.min(W, H) * 0.035);
+            ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+            const words = sc.narration.split(/\s+/).filter(Boolean);
+            const activeWordIdx = Math.floor(progress * words.length * 1.05);
+            const spaceW = ctx.measureText(' ').width;
+            const maxW = W * 0.84;
+
+            const lines = [];
+            let curLine = [];
+            let curW = 0;
+            words.forEach((w, wi) => {
+              const ww = ctx.measureText(w).width;
+              if (curLine.length && curW + spaceW + ww > maxW) {
+                lines.push(curLine);
+                curLine = [{ text: w, w: ww, idx: wi }];
+                curW = ww;
+              } else {
+                curLine.push({ text: w, w: ww, idx: wi });
+                curW += (curLine.length > 1 ? spaceW : 0) + ww;
+              }
+            });
+            if (curLine.length) lines.push(curLine);
+
+            let activeLineIdx = lines.findIndex(ln => ln.some(w => w.idx === activeWordIdx));
+            if (activeLineIdx < 0) activeLineIdx = lines.length - 1;
+            const startLine = Math.max(0, Math.min(Math.max(0, lines.length - 3), activeLineIdx - 1));
+            const visibleLines = lines.slice(startLine, startLine + 3);
+
+            const boxH = visibleLines.length * (fontSize * 1.38) + 28;
+            const boxY = H - barH - boxH - 22;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(7, 8, 14, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(W * 0.06, boxY, W * 0.88, boxH, 16);
+            ctx.fill();
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            visibleLines.forEach((ln, li) => {
+              const totalW = ln.reduce((a, b) => a + b.w, 0) + spaceW * (ln.length - 1);
+              let cx = (W - totalW) / 2;
+              const y = boxY + 14 + li * (fontSize * 1.38);
+              ln.forEach(item => {
+                ctx.fillStyle = item.idx <= activeWordIdx ? '#fcd34d' : 'rgba(255,255,255,0.78)';
+                ctx.fillText(item.text, cx, y);
+                cx += item.w + spaceW;
+              });
+            });
+            ctx.restore();
+          }
+
+          const pct = Math.min(1, state.currentTime / Math.max(0.1, state.totalDuration));
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.fillRect(0, 0, W, 10);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(0, 0, W * pct, 10);
+          ctx.restore();
+        }
+
+        // ============================================================
+        // RENDU DES LISTES UI (SCÈNES RÉSEAUX, PLANS HISTOIRE, ASSETS, CASTING)
+        // ============================================================
+        function renderMusicTracks() {
+          const list = document.getElementById('music-tracks-list');
+          if (!list) return;
+          list.innerHTML = MUSIC_TRACKS.map(t => `
+            <div class="track-item ${state.audio.musicTrack === t.id ? 'active' : ''}" data-track="${t.id}">
+              <div>
+                <div style="font-weight:800; font-size:12px;">${t.name}</div>
+                <div style="font-size:10px; color:var(--text-muted);">${t.sub}</div>
+              </div>
+              <button class="icon-btn preview-track-btn" data-track="${t.id}" type="button">▶</button>
+            </div>
+          `).join('');
+
+          list.querySelectorAll('.track-item').forEach(el => {
+            el.addEventListener('click', () => {
+              state.audio.musicTrack = el.dataset.track;
+              renderMusicTracks();
+              showToast(`🎵 Ambiance sélectionnée : ${el.dataset.track}`);
+            });
+          });
+          list.querySelectorAll('.preview-track-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              state.audio.musicTrack = btn.dataset.track;
+              renderMusicTracks();
+              startMusic(true);
+            });
+          });
+        }
+
+        function renderScenesList() {
+          const container = document.getElementById('scenes-list');
+          if (!container) return;
+          container.innerHTML = state.scenes.map((sc, i) => `
+            <div class="scene-card ${i === state.selectedSceneIdx ? 'selected' : ''}" data-idx="${i}">
+              <div class="scene-card-header">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="badge-num">#${i + 1}</span>
+                  <span style="font-size:11px; color:var(--text-muted);">${sc.audioBuffer ? '🎙️ Voix HD' : '⏱ ' + sc.duration + 's'}</span>
+                </div>
+                <div class="mini-actions">
+                  <button class="icon-btn sc-jump" data-idx="${i}" title="Aller à la scène" type="button">▶</button>
+                  <button class="icon-btn sc-del" data-idx="${i}" title="Supprimer" type="button">🗑</button>
+                </div>
+              </div>
+              <textarea class="sc-text" data-idx="${i}" rows="2" placeholder="Entourez un mot d'*étoiles* pour le mettre en valeur...">${sc.text}</textarea>
+              <div class="grid-3">
+                <div>
+                  <label class="field-label">Animation</label>
+                  <select class="sc-anim" data-idx="${i}">
+                    ${ANIM_TYPES.map(a => `<option value="${a.id}" ${sc.anim === a.id ? 'selected' : ''}>${a.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Durée (s)</label>
+                  <input type="number" class="sc-dur" data-idx="${i}" min="1.5" max="15" step="0.2" value="${sc.duration}" />
+                </div>
+                <div>
+                  <label class="field-label">Image fond</label>
+                  <input type="file" class="sc-img" data-idx="${i}" accept="image/*" style="padding:6px; font-size:10px;" />
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          container.querySelectorAll('.sc-jump').forEach(b => b.addEventListener('click', e => {
+            const idx = parseInt(e.currentTarget.dataset.idx, 10);
+            state.selectedSceneIdx = idx;
+            state.currentTime = state.scenes[idx]?.startTime || 0;
+            updateTimecodeUI();
+            renderScenesList();
+          }));
+          container.querySelectorAll('.sc-del').forEach(b => b.addEventListener('click', e => {
+            if (state.scenes.length <= 1) return;
+            state.scenes.splice(parseInt(e.currentTarget.dataset.idx, 10), 1);
+            recalculateTimeline();
+            renderScenesList();
+          }));
+          container.querySelectorAll('.sc-text').forEach(ta => ta.addEventListener('input', e => {
+            const idx = parseInt(e.target.dataset.idx, 10);
+            state.scenes[idx].text = e.target.value;
+            state.scenes[idx].audioBuffer = null;
+            state.scenes[idx].audioSig = '';
+          }));
+          container.querySelectorAll('.sc-anim').forEach(sel => sel.addEventListener('change', e => {
+            state.scenes[parseInt(e.target.dataset.idx, 10)].anim = e.target.value;
+          }));
+          container.querySelectorAll('.sc-dur').forEach(inp => inp.addEventListener('change', e => {
+            state.scenes[parseInt(e.target.dataset.idx, 10)].duration = parseFloat(e.target.value) || 3;
+            recalculateTimeline();
+          }));
+          container.querySelectorAll('.sc-img').forEach(inp => inp.addEventListener('change', e => {
+            const idx = parseInt(e.target.dataset.idx, 10);
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const im = new Image();
+              im.src = reader.result;
+              state.scenes[idx].img = im;
+              showToast('🖼️ Image ajoutée à la scène !');
+            };
+            reader.readAsDataURL(file);
+          }));
+        }
+
+        function renderStoryScenesList() {
+          const container = document.getElementById('story-scenes-list');
+          if (!container) return;
+          const decors = state.assetBank.filter(a => a.type === 'decor');
+          const chars = state.assetBank.filter(a => a.type === 'character');
+          const props = state.assetBank.filter(a => a.type === 'prop');
+
+          container.innerHTML = state.storyScenes.map((sc, i) => `
+            <div class="scene-card ${i === state.selectedStoryIdx ? 'selected' : ''}">
+              <div class="scene-card-header">
+                <div style="display:flex; align-items:center; gap:6px; flex:1;">
+                  <span class="badge-num" style="background:#d97706;">Plan ${i + 1}</span>
+                  <input type="text" class="st-title" data-sidx="${i}" value="${sc.title || ''}" placeholder="Titre du plan..." style="padding:5px 8px; font-size:12px;" />
+                </div>
+                <div class="mini-actions">
+                  <button class="icon-btn st-jump" data-sidx="${i}" title="Prévisualiser ce plan" type="button">▶</button>
+                  <button class="icon-btn st-del" data-sidx="${i}" title="Supprimer" type="button">🗑</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Locuteur (voix qui parle sur ce plan)</label>
+                <select class="st-speaker" data-sidx="${i}">
+                  <option value="narrator" ${(sc.speakerId || 'narrator') === 'narrator' ? 'selected' : ''}>📖 Narrateur principal</option>
+                  ${chars.map(c => `<option value="${c.id}" ${sc.speakerId === c.id ? 'selected' : ''}>${c.emoji || '🧙'} ${c.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="field-label">Narration / Dialogue du plan</label>
+                <textarea class="st-narr" data-sidx="${i}" rows="2">${sc.narration || ''}</textarea>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label">🎥 Type de Plan</label>
+                  <select class="st-shot" data-sidx="${i}">
+                    ${SHOT_TYPES.map(sh => `<option value="${sh.id}" ${sc.shotType === sh.id ? 'selected' : ''}>${sh.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">🏞️ Décor</label>
+                  <select class="st-decor" data-sidx="${i}">
+                    <option value="">(Décor auto)</option>
+                    ${decors.map(d => `<option value="${d.id}" ${sc.decorId === d.id ? 'selected' : ''}>${d.emoji || '🏞️'} ${d.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="field-label">🧙 Perso 1</label>
+                  <select class="st-char1" data-sidx="${i}">
+                    <option value="">Aucun</option>
+                    ${chars.map(c => `<option value="${c.id}" ${sc.characterId === c.id ? 'selected' : ''}>${c.emoji || '🧙'} ${c.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">🧙 Perso 2</label>
+                  <select class="st-char2" data-sidx="${i}">
+                    <option value="">Aucun</option>
+                    ${chars.map(c => `<option value="${c.id}" ${sc.secondaryCharId === c.id ? 'selected' : ''}>${c.emoji || '🧙'} ${c.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">🗡️ Accessoire</label>
+                  <select class="st-prop" data-sidx="${i}">
+                    <option value="">Aucun</option>
+                    ${props.map(p => `<option value="${p.id}" ${sc.propId === p.id ? 'selected' : ''}>${p.emoji || '🗡️'} ${p.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="field-label">Transition</label>
+                  <select class="st-trans" data-sidx="${i}">
+                    ${TRANSITION_TYPES.map(tr => `<option value="${tr.id}" ${sc.transition === tr.id ? 'selected' : ''}>${tr.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Particules</label>
+                  <select class="st-part" data-sidx="${i}">
+                    ${PARTICLE_TYPES.map(pt => `<option value="${pt.id}" ${sc.particles === pt.id ? 'selected' : ''}>${pt.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Durée (s)</label>
+                  <input type="number" class="st-dur" data-sidx="${i}" min="2" max="45" step="0.5" value="${sc.duration}" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">🎭 Mise en scène & Animation narrative</label>
+                <select class="st-staging" data-sidx="${i}">
+                  ${STAGING_TYPES.map(st => `<option value="${st.id}" ${(sc.staging || 'auto') === st.id ? 'selected' : ''}>${st.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `).join('');
+
+          container.querySelectorAll('.st-jump').forEach(b => b.addEventListener('click', e => {
+            const idx = parseInt(e.currentTarget.dataset.sidx, 10);
+            state.selectedStoryIdx = idx;
+            state.currentTime = state.storyScenes[idx]?.startTime || 0;
+            updateTimecodeUI();
+            renderStoryScenesList();
+          }));
+          container.querySelectorAll('.st-del').forEach(b => b.addEventListener('click', e => {
+            if (state.storyScenes.length <= 1) return;
+            state.storyScenes.splice(parseInt(e.currentTarget.dataset.sidx, 10), 1);
+            recalculateTimeline();
+            renderStoryScenesList();
+          }));
+          container.querySelectorAll('.st-title').forEach(inp => inp.addEventListener('input', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].title = e.target.value;
+          }));
+          container.querySelectorAll('.st-speaker').forEach(sel => sel.addEventListener('change', e => {
+            const idx = parseInt(e.target.dataset.sidx, 10);
+            state.storyScenes[idx].speakerId = e.target.value;
+            state.storyScenes[idx].audioBuffer = null;
+            state.storyScenes[idx].audioSig = '';
+          }));
+          container.querySelectorAll('.st-narr').forEach(ta => ta.addEventListener('input', e => {
+            const idx = parseInt(e.target.dataset.sidx, 10);
+            state.storyScenes[idx].narration = e.target.value;
+            state.storyScenes[idx].audioBuffer = null;
+            state.storyScenes[idx].audioSig = '';
+          }));
+          container.querySelectorAll('.st-shot').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].shotType = e.target.value;
+          }));
+          container.querySelectorAll('.st-decor').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].decorId = e.target.value;
+          }));
+          container.querySelectorAll('.st-char1').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].characterId = e.target.value;
+          }));
+          container.querySelectorAll('.st-char2').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].secondaryCharId = e.target.value;
+          }));
+          container.querySelectorAll('.st-prop').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].propId = e.target.value;
+          }));
+          container.querySelectorAll('.st-trans').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].transition = e.target.value;
+          }));
+          container.querySelectorAll('.st-part').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].particles = e.target.value;
+          }));
+          container.querySelectorAll('.st-staging').forEach(sel => sel.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].staging = e.target.value;
+          }));
+          container.querySelectorAll('.st-dur').forEach(inp => inp.addEventListener('change', e => {
+            state.storyScenes[parseInt(e.target.dataset.sidx, 10)].duration = parseFloat(e.target.value) || 6;
+            recalculateTimeline();
+          }));
+        }
+
+        function renderAssetBank() {
+          const grid = document.getElementById('asset-bank-grid');
+          const badge = document.getElementById('bank-count-badge');
+          if (!grid) return;
+          if (badge) badge.textContent = `${state.assetBank.length} stockés`;
+
+          const q = (document.getElementById('bank-search')?.value || '').toLowerCase();
+          const items = state.assetBank.filter(a => {
+            const matchType = state.assetFilter === 'all' || a.type === state.assetFilter;
+            const matchQ = !q || (a.name || '').toLowerCase().includes(q) || (a.prompt || '').toLowerCase().includes(q);
+            return matchType && matchQ;
+          });
+
+          grid.innerHTML = items.map(a => `
+            <div class="asset-card">
+              <div class="asset-thumb" style="background:linear-gradient(135deg, ${a.col1 || '#1e1b4b'}, ${a.col2 || '#7c3aed'});">
+                ${a.imgData ? `<img src="${a.imgData}" alt="${a.name}" style="width:100%; height:100%; object-fit:cover;" />` : `<span>${a.emoji || '✨'}</span>`}
+              </div>
+              <div style="font-weight:800; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${a.name}</div>
+              <div style="font-size:10px; color:var(--text-muted);">${a.type === 'decor' ? '🏞️ Décor' : a.type === 'character' ? '🧙 Personnage' : '🗡️ Accessoire'}</div>
+              <div style="display:flex; gap:4px; margin-top:2px;">
+                <button class="btn-secondary asset-apply-btn" data-aid="${a.id}" style="flex:1; min-height:30px; font-size:10px; padding:0 6px;" type="button">+ Plan actif</button>
+                <button class="icon-btn asset-del-btn" data-aid="${a.id}" style="min-width:30px; min-height:30px;" type="button">🗑</button>
+              </div>
+            </div>
+          `).join('');
+
+          grid.querySelectorAll('.asset-apply-btn').forEach(b => b.addEventListener('click', e => {
+            const ast = state.assetBank.find(x => x.id === e.currentTarget.dataset.aid);
+            const sc = state.storyScenes[state.selectedStoryIdx] || state.storyScenes[0];
+            if (!ast || !sc) return;
+            if (ast.type === 'decor') sc.decorId = ast.id;
+            else if (ast.type === 'character') sc.characterId = ast.id;
+            else sc.propId = ast.id;
+            renderStoryScenesList();
+            showToast(`✅ "${ast.name}" assigné au Plan ${state.selectedStoryIdx + 1}`);
+          }));
+
+          grid.querySelectorAll('.asset-del-btn').forEach(b => b.addEventListener('click', e => {
+            const id = e.currentTarget.dataset.aid;
+            state.assetBank = state.assetBank.filter(x => x.id !== id);
+            saveAssetBank();
+            renderAssetBank();
+            renderStoryScenesList();
+            renderStoryVoiceCasting();
+          }));
+        }
+
+        function renderStoryVoiceCasting() {
+          const container = document.getElementById('story-voice-casting-list');
+          if (!container) return;
+          const roles = [
+            { id: 'narrator', label: '📖 Narrateur principal' },
+            ...state.assetBank.filter(a => a.type === 'character').map(c => ({ id: c.id, label: `${c.emoji || '🧙'} ${c.name}` }))
+          ];
+
+          container.innerHTML = roles.map(r => {
+            const currentVp = state.roleVoices[r.id] || state.voiceProfiles[0]?.id;
+            return `
+              <div style="display:flex; align-items:center; gap:6px; background:var(--bg-950); border:1px solid var(--border); border-radius:10px; padding:8px;">
+                <span style="font-size:12px; font-weight:700; min-width:110px; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.label}</span>
+                <select class="role-voice-select" data-role="${r.id}" style="flex:1; padding:6px 8px; font-size:12px;">
+                  ${state.voiceProfiles.map(vp => `<option value="${vp.id}" ${currentVp === vp.id ? 'selected' : ''}>${vp.label}</option>`).join('')}
+                </select>
+                <button class="icon-btn role-voice-preview" data-role="${r.id}" title="Écouter cette voix HD" type="button">🔊</button>
+              </div>
+            `;
+          }).join('');
+
+          container.querySelectorAll('.role-voice-select').forEach(sel => {
+            sel.addEventListener('change', e => {
+              const roleId = e.target.dataset.role;
+              state.roleVoices[roleId] = e.target.value;
+              const vp = state.voiceProfiles.find(p => p.id === e.target.value);
+              state.storyScenes.forEach(sc => {
+                if ((sc.speakerId || 'narrator') === roleId) {
+                  sc.audioBuffer = null;
+                  sc.audioSig = '';
+                }
+              });
+              renderStoryScenesList();
+              showToast(`🎙️ Voix mise à jour (${vp ? vp.label : 'OK'}). Elle s'actualisera dès la lecture !`);
+            });
+          });
+
+          container.querySelectorAll('.role-voice-preview').forEach(btn => {
+            btn.addEventListener('click', e => {
+              const roleId = e.currentTarget.dataset.role;
+              const vpId = state.roleVoices[roleId] || state.voiceProfiles[0]?.id;
+              const vp = state.voiceProfiles.find(p => p.id === vpId) || state.voiceProfiles[0];
+              if (!vp) return;
+              playVoiceSample(vp.voiceName, vp.engine, vp.pitch || 1.0, vp.audioBuffer || null, `Bonjour, je suis prêt à raconter cette histoire avec la voix ${vp.voiceName || vp.label}.`);
+            });
+          });
+        }
+
+        // ============================================================
+        // NAVIGATION ENTRE MODES & ONGLETS (SANS CONFLIT)
+        // ============================================================
+        function setStudioMode(mode) {
+          pausePlay();
+          state.studioMode = mode;
+          const isStory = mode === 'story';
+          document.getElementById('mode-social-btn').classList.toggle('active', !isStory);
+          document.getElementById('mode-story-btn').classList.toggle('story-active', isStory);
+          document.getElementById('social-editor-section').classList.toggle('hidden-section', isStory);
+          document.getElementById('story-editor-section').classList.toggle('hidden-section', !isStory);
+          document.getElementById('social-bottom-nav').classList.toggle('hidden-section', isStory);
+          document.getElementById('story-bottom-nav').classList.toggle('hidden-section', !isStory);
+
+          if (isStory && state.ratio === '9:16') {
+            state.ratio = '16:9';
+            resizeCanvasStage();
+          }
+          state.currentTime = 0;
+          recalculateTimeline();
+          if (isStory) {
+            renderStoryScenesList();
+            renderAssetBank();
+            renderStoryVoiceCasting();
+          } else {
+            renderScenesList();
+          }
+        }
+
+        document.getElementById('mode-social-btn').addEventListener('click', () => setStudioMode('social'));
+        document.getElementById('mode-story-btn').addEventListener('click', () => setStudioMode('story'));
+
+        function switchSocialTab(tabId) {
+          document.querySelectorAll('#social-editor-section .tab-pane').forEach(p => p.classList.remove('active'));
+          const pane = document.getElementById(`pane-${tabId}`);
+          if (pane) pane.classList.add('active');
+          document.querySelectorAll('.social-nav-btn, #social-bottom-nav .mobile-tab-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === tabId);
+          });
+        }
+        document.querySelectorAll('.social-nav-btn, #social-bottom-nav .mobile-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchSocialTab(btn.dataset.tab));
+        });
+
+        function switchStoryTab(stabId) {
+          document.querySelectorAll('#story-editor-section .tab-pane').forEach(p => p.classList.remove('active'));
+          const pane = document.getElementById(`spane-${stabId}`);
+          if (pane) pane.classList.add('active');
+          document.querySelectorAll('.story-nav-btn, #story-bottom-nav .story-mobile-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.stab === stabId);
+          });
+        }
+        document.querySelectorAll('.story-nav-btn, #story-bottom-nav .story-mobile-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchStoryTab(btn.dataset.stab));
+        });
+
+        // ============================================================
+        // GÉNÉRATEURS IA (SCRIPT RÉSEAUX, HISTOIRE 5 MIN, ASSETS)
+        // ============================================================
+        async function callGeminiTextJSON(promptText) {
+          const key = getApiKey();
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return JSON.parse(raw);
+        }
+
+        document.getElementById('btn-generate-script').addEventListener('click', async () => {
+          const prompt = document.getElementById('ai-prompt').value.trim();
+          const tone = document.getElementById('ai-tone').value;
+          const count = parseInt(document.getElementById('ai-count').value, 10) || 5;
+          if (!prompt) return;
+          const btn = document.getElementById('btn-generate-script');
+          btn.disabled = true;
+          btn.textContent = '⏳ Création du script...';
+          try {
+            const res = await callGeminiTextJSON(
+              `Tu es un scénariste expert TikTok/Reels. Génère un JSON {"scenes":[{"text":"...","anim":"zoom|slide|pop|glitch|shake|typewriter","duration":3.5}]} de exactement ${count} scènes courtes et percutantes en français sur le sujet: "${prompt}". Ton: ${tone}. Entoure 1 ou 2 mots forts par scène avec des astérisques *mot*.`
+            );
+            if (Array.isArray(res?.scenes) && res.scenes.length) {
+              state.scenes = res.scenes.map((s, idx) => ({
+                id: 's_' + Date.now() + '_' + idx,
+                text: s.text || 'Scène dynamique',
+                duration: parseFloat(s.duration) || 3.4,
+                anim: ANIM_TYPES.some(a => a.id === s.anim) ? s.anim : ANIM_TYPES[idx % ANIM_TYPES.length].id,
+                img: null,
+                audioBuffer: null,
+                audioSig: ''
+              }));
+              recalculateTimeline();
+              renderScenesList();
+              switchSocialTab('scenes');
+              showToast('✨ Script viral généré !');
+            }
+          } catch (e) {
+            const parts = [
+              `Tu connais ce secret sur *${prompt.slice(0, 28)}* ?`,
+              `La plupart des gens *ratent* l’étape la plus simple.`,
+              `Applique une structure *rapide* et sans aucun blanc.`,
+              `Ajoute un rythme *visuel* toutes les 3 secondes.`,
+              `Enregistre cette vidéo et *passe à l’action* aujourd’hui !`
+            ].slice(0, count);
+            state.scenes = parts.map((txt, idx) => ({
+              id: 's_' + Date.now() + '_' + idx,
+              text: txt,
+              duration: 3.4,
+              anim: ANIM_TYPES[idx % ANIM_TYPES.length].id,
+              img: null,
+              audioBuffer: null,
+              audioSig: ''
+            }));
+            recalculateTimeline();
+            renderScenesList();
+            switchSocialTab('scenes');
+            showToast('✨ Script généré (mode autonome) !');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '✨ Générer le script (IA)';
+          }
+        });
+
+        document.getElementById('btn-split-raw').addEventListener('click', () => {
+          const raw = document.getElementById('raw-script-input').value.trim();
+          if (!raw) return showToast('Collez un texte avant de découper.');
+          const sentences = raw.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+          if (!sentences.length) return;
+          state.scenes = sentences.map((txt, idx) => ({
+            id: 'raw_' + Date.now() + '_' + idx,
+            text: txt,
+            duration: Math.max(2.4, parseFloat((txt.split(/\s+/).length * 0.36).toFixed(1))),
+            anim: ANIM_TYPES[idx % ANIM_TYPES.length].id,
+            img: null,
+            audioBuffer: null,
+            audioSig: ''
+          }));
+          recalculateTimeline();
+          renderScenesList();
+          switchSocialTab('scenes');
+          showToast(`✂️ ${sentences.length} scènes créées sans blanc !`);
+        });
+
+        document.getElementById('btn-add-scene').addEventListener('click', () => {
+          state.scenes.push({
+            id: 's_' + Date.now(),
+            text: 'Nouvelle *scène* dynamique !',
+            duration: 3.2,
+            anim: 'pop',
+            img: null,
+            audioBuffer: null,
+            audioSig: ''
+          });
+          recalculateTimeline();
+          renderScenesList();
+        });
+
+        document.getElementById('btn-generate-story').addEventListener('click', async () => {
+          const prompt = document.getElementById('story-prompt').value.trim();
+          const genre = document.getElementById('story-genre').value;
+          const targetSec = parseInt(document.getElementById('story-target-min').value, 10) || 180;
+          const useBank = document.getElementById('story-use-bank').checked;
+          if (!prompt) return;
+
+          const count = targetSec <= 60 ? 6 : targetSec <= 120 ? 10 : targetSec <= 180 ? 14 : 20;
+          const perSceneDur = Math.max(6, Math.round(targetSec / count));
+          const btn = document.getElementById('btn-generate-story');
+          btn.disabled = true;
+          btn.textContent = `⏳ Écriture (${count} plans)...`;
+
+          const decors = state.assetBank.filter(a => a.type === 'decor');
+          const chars = state.assetBank.filter(a => a.type === 'character');
+          const props = state.assetBank.filter(a => a.type === 'prop');
+          const bankSummary = useBank
+            ? `Décors existants: ${decors.map(d => d.id + '=' + d.name).join(', ')}. Personnages: ${chars.map(c => c.id + '=' + c.name).join(', ')}. Accessoires: ${props.map(p => p.id + '=' + p.name).join(', ')}.`
+            : '';
+
+          try {
+            const res = await callGeminiTextJSON(
+              `Écris une histoire immersive en français de genre "${genre}" sur: "${prompt}". ${bankSummary} Retourne un JSON {"scenes":[{"title":"...","narration":"2 à 3 phrases riches","shotType":"wide|medium|closeup|low_angle|high_angle|pan_left|pan_right|push_in|pull_out|silhouette|diptych","transition":"crossfade|wipe|iris|flash|cut","particles":"none|stars|rain|snow|embers|fireflies","staging":"auto|walk|magic|action|dialogue|float|mystery"}]} de exactement ${count} scènes.`
+            );
+            if (Array.isArray(res?.scenes) && res.scenes.length) {
+              state.storyScenes = res.scenes.map((s, idx) => ({
+                id: 'st_' + Date.now() + '_' + idx,
+                title: s.title || `Chapitre ${idx + 1}`,
+                speakerId: idx % 3 === 1 && chars[0] ? chars[0].id : 'narrator',
+                narration: s.narration || '',
+                duration: perSceneDur,
+                shotType: SHOT_TYPES.some(x => x.id === s.shotType) ? s.shotType : SHOT_TYPES[idx % SHOT_TYPES.length].id,
+                transition: TRANSITION_TYPES.some(x => x.id === s.transition) ? s.transition : 'crossfade',
+                particles: PARTICLE_TYPES.some(x => x.id === s.particles) ? s.particles : 'stars',
+                staging: STAGING_TYPES.some(x => x.id === s.staging) ? s.staging : 'auto',
+                decorId: decors.length ? decors[idx % decors.length].id : '',
+                characterId: chars.length ? chars[idx % chars.length].id : '',
+                secondaryCharId: chars.length > 1 && idx % 2 === 1 ? chars[(idx + 1) % chars.length].id : '',
+                propId: props.length ? props[idx % props.length].id : '',
+                charPos: idx % 3 === 0 ? 'center' : idx % 3 === 1 ? 'left' : 'right',
+                audioBuffer: null,
+                audioSig: ''
+              }));
+              recalculateTimeline();
+              renderStoryScenesList();
+              switchStoryTab('story-shots');
+              showToast(`📖 Histoire de ${count} plans générée !`);
+            }
+          } catch (e) {
+            state.storyScenes = Array.from({ length: count }, (_, idx) => ({
+              id: 'st_' + Date.now() + '_' + idx,
+              title: `Chapitre ${idx + 1}`,
+              speakerId: idx % 3 === 1 && chars[0] ? chars[0].id : 'narrator',
+              narration: idx === 0
+                ? `Ainsi débuta l’aventure : ${prompt}`
+                : idx === count - 1
+                ? `Dans un dernier éclat de lumière, le destin s’accomplit et ouvrit un passage vers un nouveau monde.`
+                : `Étape ${idx + 1} du voyage : les héros avancèrent dans la brume mystérieuse en suivant l’éclat doré de leur destinée.`,
+              duration: perSceneDur,
+              shotType: SHOT_TYPES[idx % SHOT_TYPES.length].id,
+              transition: TRANSITION_TYPES[idx % TRANSITION_TYPES.length].id,
+              particles: PARTICLE_TYPES[(idx % (PARTICLE_TYPES.length - 1)) + 1].id,
+              staging: 'auto',
+              decorId: decors.length ? decors[idx % decors.length].id : '',
+              characterId: chars.length ? chars[idx % chars.length].id : '',
+              secondaryCharId: chars.length > 1 && idx % 2 === 1 ? chars[(idx + 1) % chars.length].id : '',
+              propId: props.length ? props[idx % props.length].id : '',
+              charPos: idx % 3 === 0 ? 'center' : idx % 3 === 1 ? 'left' : 'right',
+              audioBuffer: null,
+              audioSig: ''
+            }));
+            recalculateTimeline();
+            renderStoryScenesList();
+            switchStoryTab('story-shots');
+            showToast(`📖 Histoire de ${count} plans créée (mode autonome) !`);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "📖 Générer l'histoire complète & Plans";
+          }
+        });
+
+        document.getElementById('btn-add-story-scene').addEventListener('click', () => {
+          const dec = state.assetBank.find(a => a.type === 'decor')?.id || '';
+          const ch = state.assetBank.find(a => a.type === 'character')?.id || '';
+          state.storyScenes.push({
+            id: 'st_' + Date.now(),
+            title: `Plan ${state.storyScenes.length + 1}`,
+            speakerId: 'narrator',
+            narration: 'Une nouvelle révélation transforme le cours de l’histoire dans une lueur magique.',
+            duration: 8,
+            shotType: 'push_in',
+            transition: 'crossfade',
+            particles: 'stars',
+            staging: 'auto',
+            decorId: dec,
+            characterId: ch,
+            secondaryCharId: '',
+            propId: '',
+            charPos: 'center',
+            audioBuffer: null,
+            audioSig: ''
+          });
+          recalculateTimeline();
+          renderStoryScenesList();
+        });
+
+        document.getElementById('btn-generate-asset').addEventListener('click', () => {
+          const type = document.getElementById('asset-type-select').value;
+          const mood = document.getElementById('asset-mood-select').value;
+          const name = document.getElementById('asset-name-input').value.trim();
+          const prompt = document.getElementById('asset-prompt-input').value.trim();
+          const col1 = document.getElementById('asset-col1').value;
+          const col2 = document.getElementById('asset-col2').value;
+          const emoji = document.getElementById('asset-emoji').value.trim() || (type === 'decor' ? '🏞️' : type === 'character' ? '🧙' : '🗡️');
+          if (!name) return showToast('Donnez un nom à votre création.');
+
+          const newAsset = {
+            id: 'ast_' + Date.now(),
+            type,
+            name,
+            mood,
+            prompt: prompt || name,
+            col1,
+            col2,
+            emoji,
+            imgData: ''
+          };
+          state.assetBank.unshift(newAsset);
+          if (type === 'character') {
+            state.roleVoices[newAsset.id] = state.voiceProfiles[1]?.id || state.voiceProfiles[0]?.id;
+          }
+          saveAssetBank();
+          renderAssetBank();
+          renderStoryScenesList();
+          renderStoryVoiceCasting();
+          document.getElementById('asset-name-input').value = '';
+          document.getElementById('asset-prompt-input').value = '';
+          showToast(`🏰 "${name}" stocké dans la banque !`);
+        });
+
+        document.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.assetFilter = btn.dataset.filter;
+            document.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+            renderAssetBank();
+          });
+        });
+        document.getElementById('bank-search').addEventListener('input', renderAssetBank);
+
+        document.getElementById('btn-export-bank').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state.assetBank, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'PulseStudio_Assets_Bank.json';
+          a.click();
+          showToast('💾 Banque d’assets exportée en JSON !');
+        });
+
+        // ============================================================
+        // STYLE, FORMAT, AUDIO, CASTING & MODALES
+        // ============================================================
+        function setRatio(r) {
+          state.ratio = r;
+          resizeCanvasStage();
+        }
+        document.getElementById('btn-ratio-cycle').addEventListener('click', () => {
+          const order = ['9:16', '1:1', '16:9'];
+          setRatio(order[(order.indexOf(state.ratio) + 1) % order.length]);
+        });
+        document.querySelectorAll('.ratio-choice').forEach(b => {
+          b.addEventListener('click', () => setRatio(b.dataset.ratio));
+        });
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const th = THEMES[btn.dataset.theme];
+            if (!th) return;
+            state.style.bg1 = th.bg1;
+            state.style.bg2 = th.bg2;
+            state.style.accent = th.accent;
+            state.style.textColor = th.textColor;
+            document.getElementById('color-bg1').value = th.bg1;
+            document.getElementById('color-bg2').value = th.bg2;
+            document.getElementById('color-accent').value = th.accent;
+            showToast(`🎨 Thème appliqué !`);
+          });
+        });
+
+        document.getElementById('color-bg1').addEventListener('input', e => { state.style.bg1 = e.target.value; });
+        document.getElementById('color-bg2').addEventListener('input', e => { state.style.bg2 = e.target.value; });
+        document.getElementById('color-accent').addEventListener('input', e => { state.style.accent = e.target.value; });
+        document.getElementById('font-select').addEventListener('change', e => { state.style.font = e.target.value; });
+        document.getElementById('opt-karaoke').addEventListener('change', e => { state.style.karaoke = e.target.checked; });
+        document.getElementById('opt-kenburns').addEventListener('change', e => { state.style.kenBurns = e.target.checked; });
+        document.getElementById('opt-shapes').addEventListener('change', e => { state.style.shapes = e.target.checked; });
+
+        function updateVoiceEngineVisibility() {
+          const val = document.getElementById('voice-engine').value;
+          document.getElementById('gemini-voice-wrap').style.display = val === 'gemini' ? 'block' : 'none';
+          document.getElementById('webspeech-voice-wrap').style.display = val === 'webspeech' ? 'block' : 'none';
+          document.getElementById('custom-voice-wrap').style.display = val === 'custom' ? 'block' : 'none';
+        }
+        document.getElementById('voice-engine').addEventListener('change', () => {
+          updateVoiceEngineVisibility();
+          invalidateOutdatedSceneVoices(state.scenes);
+          renderScenesList();
+          showToast('🎙️ Moteur vocal modifié : actualisation automatique à la lecture.');
+        });
+        document.getElementById('gemini-voice').addEventListener('change', e => {
+          invalidateOutdatedSceneVoices(state.scenes);
+          renderScenesList();
+          showToast(`🎙️ Voix "${e.target.value}" sélectionnée : elle sera utilisée au prochain rendu.`);
+        });
+        document.getElementById('webspeech-voice').addEventListener('change', () => {
+          invalidateOutdatedSceneVoices(state.scenes);
+        });
+
+        document.getElementById('voice-rate').addEventListener('input', e => {
+          document.getElementById('voice-rate-label').textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
+        });
+        document.getElementById('voice-overlap').addEventListener('input', e => {
+          document.getElementById('voice-overlap-label').textContent = `${e.target.value}ms`;
+          recalculateTimeline();
+        });
+        document.getElementById('music-volume').addEventListener('input', e => {
+          state.audio.musicVolume = parseFloat(e.target.value);
+          document.getElementById('music-vol-label').textContent = `${Math.round(state.audio.musicVolume * 100)}%`;
+          if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(state.audio.musicVolume, audioCtx.currentTime, 0.05);
+        });
+        document.getElementById('opt-ducking').addEventListener('change', e => {
+          state.audio.ducking = e.target.checked;
+        });
+
+        document.getElementById('btn-stop-preview').addEventListener('click', stopMusic);
+        document.getElementById('btn-sync-voices').addEventListener('click', () => syncAllVoicesGapless(true));
+        document.getElementById('btn-story-sync-voices').addEventListener('click', () => syncAllVoicesGapless(true));
+
+        document.getElementById('btn-test-voice').addEventListener('click', () => {
+          const eng = document.getElementById('voice-engine').value;
+          const vName = eng === 'gemini' ? document.getElementById('gemini-voice').value : document.getElementById('webspeech-voice').value;
+          playVoiceSample(vName, eng, 1.0, state.audio.customVoiceBuffer);
+        });
+
+        document.getElementById('btn-story-test-voice').addEventListener('click', () => {
+          const vpId = state.roleVoices.narrator || state.voiceProfiles[0]?.id;
+          const vp = state.voiceProfiles.find(p => p.id === vpId) || state.voiceProfiles[0];
+          if (vp) playVoiceSample(vp.voiceName, vp.engine, vp.pitch || 1.0, vp.audioBuffer || null);
+        });
+
+        // Imports audio personnalisés
+        async function decodeUploadedAudio(file) {
+          ensureAudioContext();
+          const ab = await file.arrayBuffer();
+          return await audioCtx.decodeAudioData(ab);
+        }
+
+        document.getElementById('custom-voice-file').addEventListener('change', async e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            state.audio.customVoiceBuffer = await decodeUploadedAudio(file);
+            showToast(`🎙️ Voix off "${file.name}" importée !`);
+          } catch (err) {
+            showToast('⚠️ Format audio non supporté.');
+          }
+        });
+
+        async function handleMusicUpload(file) {
+          if (!file) return;
+          try {
+            state.audio.customMusicBuffer = await decodeUploadedAudio(file);
+            state.audio.musicTrack = 'custom';
+            renderMusicTracks();
+            showToast(`🎵 Musique "${file.name}" importée !`);
+          } catch (err) {
+            showToast('⚠️ Impossible de décoder ce fichier musical.');
+          }
+        }
+        document.getElementById('custom-music-file').addEventListener('change', e => handleMusicUpload(e.target.files?.[0]));
+        document.getElementById('story-music-file').addEventListener('change', e => handleMusicUpload(e.target.files?.[0]));
+
+        document.querySelectorAll('.story-music-preset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.audio.musicTrack = btn.dataset.track;
+            renderMusicTracks();
+            showToast(`🎵 Ambiance histoire : ${btn.textContent.trim()}`);
+          });
+        });
+
+        document.getElementById('story-custom-audio-upload').addEventListener('change', async e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const buf = await decodeUploadedAudio(file);
+            const prof = {
+              id: 'vp_up_' + Date.now(),
+              label: `📁 ${file.name.slice(0, 22)}`,
+              engine: 'uploaded',
+              voiceName: file.name,
+              pitch: 1.0,
+              audioBuffer: buf
+            };
+            state.voiceProfiles.unshift(prof);
+            renderStoryVoiceCasting();
+            showToast(`📁 Voix "${file.name}" ajoutée au casting !`);
+          } catch (err) {
+            showToast('⚠️ Erreur de lecture du fichier audio.');
+          }
+        });
+
+        document.getElementById('custom-voice-pitch').addEventListener('input', e => {
+          document.getElementById('custom-pitch-val').textContent = e.target.value;
+        });
+
+        document.getElementById('btn-add-custom-voice-profile').addEventListener('click', () => {
+          const name = document.getElementById('custom-voice-profile-name').value.trim();
+          const base = document.getElementById('custom-voice-base-select').value;
+          const pitch = parseFloat(document.getElementById('custom-voice-pitch').value) || 1.0;
+          if (!name) return showToast('Entrez un nom pour ce profil vocal.');
+          const [eng, vName] = base.split(':');
+          state.voiceProfiles.unshift({
+            id: 'vp_custom_' + Date.now(),
+            label: `✨ ${name} (${vName})`,
+            engine: eng,
+            voiceName: vName,
+            pitch
+          });
+          document.getElementById('custom-voice-profile-name').value = '';
+          renderStoryVoiceCasting();
+          showToast(`🎙️ Profil "${name}" ajouté au casting !`);
+        });
+
+        document.getElementById('btn-toggle-voice-guide').addEventListener('click', () => {
+          const g = document.getElementById('voice-manual-guide');
+          g.style.display = g.style.display === 'none' ? 'flex' : 'none';
+        });
+        document.getElementById('btn-toggle-music-iframe').addEventListener('click', () => {
+          const w = document.getElementById('music-library-iframe-wrap');
+          w.style.display = w.style.display === 'none' ? 'flex' : 'none';
+        });
+
+        // Transport
+        document.getElementById('btn-play-pause').addEventListener('click', () => {
+          if (state.isPlaying) pausePlay();
+          else startPlay();
+        });
+        document.getElementById('btn-restart').addEventListener('click', () => {
+          state.currentTime = 0;
+          spokenScenes.clear();
+          updateTimecodeUI();
+        });
+        scrubber.addEventListener('input', e => {
+          state.currentTime = (parseInt(e.target.value, 10) / 1000) * state.totalDuration;
+          spokenScenes.clear();
+          updateTimecodeUI();
+        });
+
+        // Modale Exportation Vidéo (.webm) & Légende
+        const exportModal = document.getElementById('export-modal');
+        document.getElementById('btn-open-export').addEventListener('click', () => {
+          exportModal.classList.add('open');
+          if (!document.getElementById('social-caption').value.trim()) generateSocialCaption();
+        });
+        document.getElementById('btn-close-modal').addEventListener('click', () => exportModal.classList.remove('open'));
+
+        function generateSocialCaption() {
+          const summary = getActiveScenes().map(s => getSceneVoiceText(s)).join(' ').slice(0, 140);
+          document.getElementById('social-caption').value =
+            `🎬 ${summary}...\n\n🔥 Dis-moi en commentaire ce que tu en penses et enregistre pour ne rien manquer !\n\n#creationvideo #storytelling #reels #tiktokfrance #shorts #ia`;
+        }
+        document.getElementById('btn-regen-caption').addEventListener('click', generateSocialCaption);
+        document.getElementById('btn-copy-caption').addEventListener('click', () => {
+          const ta = document.getElementById('social-caption');
+          ta.select();
+          try { document.execCommand('copy'); showToast('📋 Légende copiée !'); } catch (e) {}
+        });
+
+        document.getElementById('btn-start-render').addEventListener('click', async () => {
+          if (state.isExporting) return;
+          ensureAudioContext();
+
+          const activeList = getActiveScenes();
+          invalidateOutdatedSceneVoices(activeList);
+          if (needsVoiceSync(activeList)) {
+            await syncAllVoicesGapless(false);
+          }
+
+          pausePlay();
+          state.isExporting = true;
+          state.currentTime = 0;
+          spokenScenes.clear();
+
+          const progressBox = document.getElementById('export-progress-box');
+          const fill = document.getElementById('export-fill');
+          const pctEl = document.getElementById('export-pct');
+          const dlLink = document.getElementById('download-video-link');
+          const btnRender = document.getElementById('btn-start-render');
+
+          progressBox.style.display = 'flex';
+          dlLink.style.display = 'none';
+          btnRender.disabled = true;
+
+          try {
+            const videoStream = canvas.captureStream(30);
+            const combined = new MediaStream([
+              ...videoStream.getVideoTracks(),
+              ...(mediaDest ? mediaDest.stream.getAudioTracks() : [])
+            ]);
+            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+              ? 'video/webm;codecs=vp9,opus'
+              : 'video/webm';
+            const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4500000 });
+            const chunks = [];
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+              const blob = new Blob(chunks, { type: 'video/webm' });
+              const url = URL.createObjectURL(blob);
+              dlLink.href = url;
+              dlLink.download = state.studioMode === 'story' ? 'PulseStudio_Histoire.webm' : 'PulseStudio_Video.webm';
+              dlLink.style.display = 'block';
+              const autoA = document.createElement('a');
+              autoA.href = url;
+              autoA.download = dlLink.download;
+              autoA.click();
+              state.isExporting = false;
+              btnRender.disabled = false;
+              showToast('🎉 Vidéo générée et téléchargée !');
+            };
+
+            recorder.start();
+            state.isPlaying = true;
+            state.lastTick = performance.now();
+            startMusic(false);
+
+            const checkExport = setInterval(() => {
+              const pct = Math.min(100, Math.round((state.currentTime / Math.max(0.1, state.totalDuration)) * 100));
+              fill.style.width = `${pct}%`;
+              pctEl.textContent = `${pct}%`;
+              if (!state.isPlaying || state.currentTime >= state.totalDuration - 0.04) {
+                clearInterval(checkExport);
+                pausePlay();
+                if (recorder.state !== 'inactive') recorder.stop();
+              }
+            }, 100);
+          } catch (err) {
+            state.isExporting = false;
+            btnRender.disabled = false;
+            showToast('⚠️ Enregistrement vidéo non supporté sur ce navigateur.');
+          }
+        });
+
+        // Modale API & Export HTML autonome
+        const apiModal = document.getElementById('api-modal');
+        document.getElementById('btn-open-api').addEventListener('click', () => {
+          document.getElementById('custom-api-key').value = localStorage.getItem('pulsestudio_gemini_key') || '';
+          apiModal.classList.add('open');
+        });
+        document.getElementById('btn-close-api').addEventListener('click', () => apiModal.classList.remove('open'));
+        document.getElementById('btn-save-api').addEventListener('click', () => {
+          const val = document.getElementById('custom-api-key').value.trim();
+          if (val) localStorage.setItem('pulsestudio_gemini_key', val);
+          else localStorage.removeItem('pulsestudio_gemini_key');
+          apiModal.classList.remove('open');
+          showToast('💾 Clé API sauvegardée localement !');
+        });
+        document.getElementById('btn-download-html').addEventListener('click', () => {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'PulseStudio_Autonome.html';
+          a.click();
+          showToast('📥 Application autonome téléchargée !');
+        });
+
+        // ============================================================
+        // BOUCLE PRINCIPALE D'ANIMATION (60 FPS)
+        // ============================================================
+        function animate(now) {
+          const clock = now / 1000;
+          if (state.isPlaying) {
+            const dt = Math.min(0.1, (now - state.lastTick) / 1000);
+            state.lastTick = now;
+            state.currentTime += dt;
+            if (state.currentTime >= state.totalDuration) {
+              state.currentTime = state.totalDuration;
+              pausePlay();
+            }
+            updateTimecodeUI();
+          }
+          updateDucking();
+          if (state.studioMode === 'story') drawStoryCanvas(clock);
+          else drawSocialCanvas(clock);
+          requestAnimationFrame(animate);
+        }
+
+        // Initialisation complète
+        resizeCanvasStage();
+        recalculateTimeline();
+        renderMusicTracks();
+        renderScenesList();
+        renderStoryScenesList();
+        renderAssetBank();
+        renderStoryVoiceCasting();
+        requestAnimationFrame(animate);
+      } catch (err) {
+        console.error('PulseStudio Init Error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
